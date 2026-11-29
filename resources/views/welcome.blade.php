@@ -1,2918 +1,1029 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#3b2418">
+    <title>A beach stay in Cox’s Bazar | McLovin Hotel</title>
+    <link rel="icon" href="{{ asset('mclovin/monogram.webp') }}">
+    <style>
+@font-face { font-family: Instrument; src: url("{{ asset('mclovin/fonts/regular.ttf') }}") format("truetype"); font-display: swap; }
+@font-face { font-family: Instrument; src: url("{{ asset('mclovin/fonts/italic.ttf') }}") format("truetype"); font-style: italic; font-display: swap; }
+:root {
+    --brown: #3b2418; --dark: #24160f; --cream: #f2e8da; --paper: #faf5ee;
+    --blue: #8ec5ff; --mute: #6b5749; --line: #cbbbaa;
+    --display: Instrument, Georgia, serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--cream); color: var(--brown); font: 1rem/1.55 system-ui, sans-serif; }
+img { display: block; max-width: 100%; }
+a { color: inherit; text-underline-offset: .25em; }
+button, input, select { font: inherit; }
+button, summary, select { cursor: pointer; }
+:focus-visible { outline: 3px solid #276ca4; outline-offset: 3px; }
+.mast :focus-visible, .arrival :focus-visible, .foot :focus-visible { outline-color: var(--blue); }
+.wrap { width: min(90%, 85rem); margin-inline: auto; }
+.section { padding-block: clamp(3.5rem, 7vw, 7rem); }
+.skip, .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.skip:focus { z-index: 20; width: auto; height: auto; clip-path: none; padding: .8rem; background: white; }
+h1, h2, h3, .brand { font-family: var(--display); font-weight: 400; line-height: .98; margin: 0; }
+h1 { font-size: clamp(3.9rem, 7.8vw, 7.4rem); }
+h2 { font-size: clamp(2.8rem, 5.3vw, 5rem); }
+h3 { font-size: clamp(1.85rem, 2.8vw, 2.6rem); }
+p { margin: 0; }
+.kicker { font-size: .72rem; font-weight: 650; text-transform: uppercase; letter-spacing: .16em; margin: 0 0 .9rem; }
+.mast, .foot { background: var(--dark); color: var(--cream); }
+.bar, .nav, .foot-row, .section-head { display: flex; align-items: center; gap: 1.2rem; }
+.bar { min-height: 5.2rem; border-bottom: 1px solid #ffffff29; position: relative; z-index: 5; }
+.brand { display: inline-flex; align-items: center; gap: .55rem; font-size: 2.05rem; text-decoration: none; white-space: nowrap; }
+.nav { margin-inline: auto; gap: clamp(1rem, 2.3vw, 2.8rem); font-size: .9rem; }
+.nav a, .menu a { text-decoration: none; }
+.nav a:hover, .menu a:hover, .foot a:hover { text-decoration: underline; }
+.menu { position: relative; margin-left: auto; font-size: .9rem; }
+.menu summary { padding: .7rem .25rem; list-style: none; white-space: nowrap; }
+.menu summary::-webkit-details-marker { display: none; }
+.menu summary::after { content: "+"; margin-left: .28rem; }
+.menu[open] summary::after { content: "−"; }
+.menu nav { position: absolute; right: 0; top: 100%; width: 13.5rem; padding: .7rem; background: var(--paper); color: var(--brown); box-shadow: 0 1rem 2.5rem #20140f33; }
+.menu nav a, .menu nav button { display: block; width: 100%; text-align: left; padding: .5rem .7rem; }
+.menu nav button { background: none; color: inherit; border: 0; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .8rem; min-height: 2.9rem; padding: .75rem 1.2rem; border: 0; border-radius: .2rem; text-decoration: none; font-weight: 650; }
+.blue { background: var(--blue); color: var(--dark); }
+.btn:hover { filter: brightness(.93); }
+.text-link, .light-link { display: inline-block; width: fit-content; font-weight: 600; text-decoration: none; border-bottom: 1px solid currentColor; }
+.light-link { color: var(--blue); }
+.arrival { background: linear-gradient(115deg, var(--dark), var(--brown)); color: var(--cream); }
+.hero-grid { display: grid; grid-template-columns: minmax(0,.86fr) minmax(0,1.38fr); gap: clamp(1rem, 3vw, 4rem); align-items: center; padding-block: clamp(2.8rem, 6vw, 6rem); }
+.hero-copy .kicker, .resort .kicker { color: var(--blue); }
+.hero-copy h1 { font-size: clamp(3.5rem, 7vw, 7.6rem); }
+.hero-copy h1 em { white-space: nowrap; }
+.hero-copy h1 em, .resort em { color: var(--blue); }
+.hero-copy > p:not(.kicker), .resort p:not(.kicker) { margin: 1.55rem 0; max-width: 34ch; }
+.gallery { margin: 0; min-width: 0; position: relative; }
+.frames { aspect-ratio: 1.8; background: #715a48; }
+.frames { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; }
+.frame { width: 100%; height: 100%; flex: 0 0 100%; object-fit: cover; scroll-snap-align: start; }
+.hero-grid .frames { aspect-ratio: 1.53; border-radius: 42% 42% .2rem .2rem / 14% 14% .2rem .2rem; }
+.frames.ready { display: block; position: relative; overflow: hidden; perspective: 900px; touch-action: pan-y pinch-zoom; cursor: grab; }
+.frames.ready:active { cursor: grabbing; }
+.ready .frame { position: absolute; inset: 0; transition: transform .65s cubic-bezier(.22,.7,.2,1), opacity .6s; backface-visibility: hidden; }
+.ready .frame[data-side="left"] { transform: translate3d(-92%, 4%, -210px) rotateY(38deg); opacity: .25; }
+.ready .frame[data-side="right"] { transform: translate3d(92%, 4%, -210px) rotateY(-38deg); opacity: .25; }
+.ready .frame[data-side="front"] { z-index: 1; transform: translateZ(0); }
+.rail { display: grid; grid-template-columns: 2.75rem 1fr 2.75rem; align-items: center; gap: .35rem; padding: .25rem 0; border-bottom: 1px solid var(--line); text-align: center; font-size: .75rem; }
+.rail button { border: 0; background: transparent; color: inherit; font-size: 1.25rem; min-height: 2.75rem; }
+.arrival .rail { border-color: #ffffff47; }
+.quick { display: grid; grid-template-columns: 1.25fr 1fr 1fr auto; gap: 1.25rem; align-items: end; padding: 1.4rem 0 2.2rem; border-top: 1px solid #ffffff47; }
+label { display: grid; gap: .45rem; min-width: 0; font-size: .85rem; font-weight: 600; }
+input, select { min-width: 0; width: 100%; min-height: 2.95rem; border: 1px solid #ad9987; border-radius: .2rem; padding: .65rem .75rem; color: var(--brown); background: var(--paper); }
+.section-head { justify-content: space-between; align-items: end; flex-wrap: wrap; margin-bottom: 2.2rem; }
+.resort { display: grid; grid-template-columns: 1.12fr 1fr; background: var(--brown); color: var(--cream); }
+.resort img { width: 100%; height: 100%; min-height: 22rem; max-height: 34rem; object-fit: cover; }
+.resort > div { padding: clamp(2rem, 6vw, 6.5rem); align-self: center; }
+.steps { counter-reset: stay; list-style: none; display: grid; grid-template-columns: repeat(3,1fr); gap: 2.2rem; margin: 2.2rem 0 0; padding: 0; }
+.steps li { counter-increment: stay; border-top: 1px solid var(--line); padding-top: 1rem; }
+.steps li::before { content: counter(stay, decimal-leading-zero); display: block; margin-bottom: .9rem; font-size: .8rem; color: var(--mute); }
+.steps p { margin-top: .7rem; max-width: 35ch; }
+.contact { background: #c9e3fb; padding-block: 3.5rem; }
+.contact .section-head { margin-bottom: 0; }
+address { display: grid; gap: .35rem; font-style: normal; overflow-wrap: anywhere; }
+.foot-row { justify-content: space-between; flex-wrap: wrap; padding-block: 2rem; font-size: .85rem; }
+.notice { margin-block: 1rem; padding: 1rem; border-left: .25rem solid var(--brown); background: #ffedd4; }
+@media (max-width: 58rem) {
+    .nav { display: none; }
+    .quick { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 44rem) {
+    .bar { min-height: 4.2rem; gap: .6rem; }
+    .brand { font-size: 1.45rem; gap: .25rem; }
+    .brand img { width: 2rem; height: 2rem; }
+    .bar .btn { gap: .3rem; padding: .6rem .7rem; font-size: .8rem; white-space: nowrap; }
+    .hero-grid, .resort, .steps { grid-template-columns: 1fr; }
+    .hero-grid { padding-block: 2.2rem 1.1rem; gap: 1.7rem; }
+    .hero-copy h1 { font-size: clamp(4.4rem, 15vw, 6rem); }
+    .hero-copy > p:not(.kicker) { margin: .9rem 0; }
+    .hero-grid .frames { aspect-ratio: 1.65; }
+    .quick { gap: .75rem; }
+    .quick > :first-child, .quick > button { grid-column: 1 / -1; }
+    .resort img { min-height: 0; height: 17rem; }
+    .foot-row { align-items: start; flex-direction: column; }
+}
+@media (max-width: 23rem) {
+    .bar { gap: .4rem; }
+    .bar .brand { font-size: 1.25rem; }
+    .bar .btn span { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .ready .frame { transition: none; }
+}
+
+/* Rooms and rates */
+.turn-home .mast { position: sticky; top: 0; z-index: 10; }
+.room-showcase {
+    --espresso: #291b15; --rim: #ead9c228;
+    scroll-margin-top: 5.15rem;
+    padding: clamp(1.8rem, 3.7vw, 3.8rem) 0 clamp(2rem, 4vw, 4.4rem);
+    background: #f2e8da;
+    background: linear-gradient(125deg,#fbf4ea 2%,#f2e8da 54%,#e7d9c6);
+}
+.turn-head { display: flex; align-items: center; justify-content: space-between; gap: .8rem; margin-bottom: clamp(1.15rem, 2.2vw, 2.2rem); }
+.turn-head h2 { font-size: clamp(3.3rem, 6vw, 6rem); line-height: .95; }
+.turn-head h2 em { color: #764c36; }
+.turn-head p { margin: .72rem 0 0; color: var(--mute); font-size: .95rem; }
+.compare-open {
+    display: inline-flex; align-items: center; gap: .65rem; flex: 0 0 auto; min-height: 2.9rem;
+    padding: .55rem 1rem; color: var(--brown); background: #fffaf254; border: 1px solid #a98f76; border-radius: 2rem;
+    font-size: .9rem; font-weight: 600;
+}
+.compare-open:hover { background: #fffaf2; border-color: #755c45; }
+.list-mark { width: 1rem; height: .65rem; border-block: 1.5px solid currentColor; position: relative; }
+.list-mark::before { content: ""; position: absolute; left: 0; right: .2rem; top: calc(50% - .75px); border-top: 1.5px solid currentColor; }
+.turn-theatre {
+    position: relative; isolation: isolate; overflow: hidden;
+    width: min(94%, 88rem); margin-inline: auto; background: var(--espresso); color: var(--cream);
+    border: 1px solid #4d382b; border-radius: clamp(.65rem, 1.2vw, 1.2rem);
+    box-shadow: 0 1.5rem 3rem -2rem #3624169c;
+}
+.turn-theatre::before { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: -1; background: radial-gradient(ellipse at 25% 20%, #654631, transparent 65%), linear-gradient(115deg,#35251b,#192832); }
+.turn-stage { position: relative; isolation: isolate; display: flex; overflow-x: auto; height: clamp(17.5rem, 31.5vw, 28rem); scroll-snap-type: x mandatory; user-select: none; }
+.turn-stage.ready { display: block; overflow: hidden; perspective: 1220px; scroll-snap-type: none; touch-action: pan-y pinch-zoom; cursor: grab; }
+.turn-stage.dragging { cursor: grabbing; }
+.turn-card { position: relative; flex: 0 0 66%; scroll-snap-align: center; overflow: hidden; color: #fffbf6; background: #4b3629; border-radius: .6rem; }
+.turn-stage.ready .turn-card { position: absolute; top: 51%; left: 50%; width: min(65%,54rem); height: 88%; box-shadow: 0 .7rem 1.7rem #140d09a6; backface-visibility: hidden; }
+.turn-stage.ready .turn-card[data-side] { cursor: pointer; }
+.turn-card::before { content: ""; position: absolute; inset: 0; z-index: 3; border: 1px solid #fff5db4a; border-radius: inherit; pointer-events: none; }
+.turn-card::after { content: ""; position: absolute; inset: 0; background: #1b100b; opacity: var(--shade,0); pointer-events: none; }
+.turn-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .32s ease; pointer-events: none; }
+.turn-photo.is-visible { opacity: 1; }
+.missing-photo { position: absolute; inset: 0; display: grid; place-items: center; color: var(--cream); }
+.missing-thumb { width: 100%; height: 2.65rem; border-radius: .25rem; background: #ded0bd; }
+.turn-caption {
+    position: absolute; z-index: 1; inset: auto 0 0;
+    padding: clamp(3rem,6vw,5.4rem) clamp(1.2rem,2.8vw,2.55rem) clamp(1.1rem,2vw,1.7rem);
+    background: linear-gradient(transparent,#21160f99 49%,#1b120eeb); opacity: var(--caption,1); pointer-events: none;
+}
+.turn-caption p { display: flex; align-items: center; gap: .6rem; margin: 0 0 .45rem; color: #fff4e3; font-size: .72rem; font-weight: 650; letter-spacing: .16em; text-transform: uppercase; }
+.turn-caption p::before { content: ""; width: 1.6rem; border-top: 2px solid var(--blue); }
+.turn-caption h3 { font-size: clamp(2.2rem, 4.5vw, 4.8rem); line-height: .93; }
+.fallback-action { display: inline-block; margin-top: .55rem; pointer-events: auto; }
+.enlarge-photo {
+    position: absolute; z-index: 4; top: .8rem; right: .8rem; display: grid; place-items: center;
+    width: 2.8rem; height: 2.8rem; color: #fff; background: #24160f9e; border: 1px solid #fff6df69; border-radius: 50%;
+}
+.enlarge-photo:hover { background: #261911; }
+.expand-mark { width: .92rem; height: .92rem; position: relative; }
+.expand-mark::before, .expand-mark::after { content: ""; position: absolute; width: .43rem; height: .43rem; }
+.expand-mark::before { left: 0; top: 0; border-top: 1.5px solid; border-left: 1.5px solid; }
+.expand-mark::after { right: 0; bottom: 0; border-right: 1.5px solid; border-bottom: 1.5px solid; }
+.turn-dock {
+    position: relative; display: grid; grid-template-columns: 1fr auto 1fr; gap: 1rem; align-items: center;
+    padding: .95rem clamp(1rem,4vw,3.8rem) 1.15rem;
+    border-top: 1px solid var(--rim); background: linear-gradient(105deg,#2a1c16ef,#34251df5 60%,#291c16);
+}
+.dock-label { display: block; margin: 0 0 .25rem; color: #ddcdbb; font-size: .68rem; text-transform: uppercase; letter-spacing: .13em; font-weight: 650; }
+.turn-price strong { display: block; font: 400 clamp(1.65rem,2.4vw,2.55rem)/1 var(--display); color: #fff8ee; }
+.turn-price .on-request { font-size: clamp(1.45rem,2vw,2.05rem); }
+.photo-picker { text-align: center; }
+.photo-choices { display: flex; align-items: center; justify-content: center; gap: .4rem; }
+.photo-choices button { width: 3.5rem; height: 2.75rem; padding: .16rem; border: 1.5px solid transparent; border-radius: .33rem; overflow: hidden; background: transparent; }
+.photo-choices button[aria-pressed="true"] { border-color: var(--blue); }
+.photo-choices img { width: 100%; height: 100%; object-fit: cover; border-radius: .15rem; }
+.turn-book { grid-column: 3; justify-self: end; gap: 1rem; padding-inline: 1.35rem; border-radius: .38rem; background: var(--blue); color: #20160f; }
+.turn-theatre :focus-visible, .photo-dialog :focus-visible { outline-color: var(--blue); }
+.turn-navigator { display: flex; justify-content: center; align-items: center; gap: .9rem; width: min(94%,88rem); margin: 1rem auto 0; }
+.turn-navigator > button, .compare-close, .photo-close, .angle-arrow {
+    display: grid; place-items: center; flex-shrink: 0; width: 2.75rem; height: 2.75rem;
+    border: 1px solid #ad957e; border-radius: 50%; color: var(--brown); background: transparent; line-height: 1; font-size: 1.05rem;
+}
+.turn-navigator > button:hover, .compare-close:hover { color: var(--cream); background: var(--brown); border-color: var(--brown); }
+.turn-count { white-space: nowrap; letter-spacing: .13em; font-size: .77rem; font-variant-numeric: tabular-nums; }
+.turn-index { display: flex; align-items: center; }
+.turn-index button { width: clamp(1.35rem, 1.85vw, 1.85rem); height: 2.75rem; padding: 0 .13rem; border: 0; background: transparent; }
+.turn-index button::before { content: ""; display: block; height: 3px; border-radius: 3px; background: #bdab98; }
+.turn-index button[aria-current="true"]::before { background: #4f3527; box-shadow: 0 2px var(--blue); height: 4px; }
+.room-sheet, .photo-dialog { padding: 0; box-shadow: 0 1.6rem 5rem #1b0e0b70; }
+.room-sheet::backdrop, .photo-dialog::backdrop { background: #170e0bb5;  }
+.room-sheet {
+    width: min(92vw,34rem); max-width: calc(100% - 1rem); max-height: min(84vh,48rem); max-height: min(84dvh,48rem);
+    color: var(--brown); background: var(--paper); border: 1px solid #c3aa90; border-radius: 1rem;
+}
+.room-sheet[open], .photo-dialog[open] { display: flex; flex-direction: column; }
+.sheet-head, .sheet-sort, .sheet-foot { padding-inline: clamp(1rem, 2.6vw, 1.75rem); flex-shrink: 0; }
+.sheet-head, .sheet-sort { display: flex; align-items: center; justify-content: space-between; gap: .8rem; }
+.sheet-head { padding-top: 1.3rem; }
+.sheet-head h2 { font-size: clamp(2.4rem,4vw,3.3rem); }
+.sheet-sort { margin-block: 1rem .55rem; }
+.sheet-sort p { color: var(--mute); font-size: .82rem; }
+.sheet-sort select { width: auto; max-width: 56%; min-height: 2.55rem; font-size: .83rem; }
+.room-list { list-style: none; margin: 0; padding: 0 clamp(.7rem,2vw,1.3rem); overflow-y: auto; overscroll-behavior: contain; min-height: 0; }
+.room-list li + li { border-top: 1px solid #dccdbd; }
+.room-list button { width: 100%; display: grid; grid-template-columns: 3.65rem 1fr auto; align-items: center; gap: .75rem; padding: .5rem .46rem; color: inherit; border: 0; background: transparent; text-align: left; }
+.room-list button:hover { background: #efe5d9; }
+.room-list button[aria-current="true"] { background: #dcebf5; border-radius: .3rem; }
+.room-list img { width: 3.65rem; height: 2.65rem; object-fit: cover; border-radius: .25rem; }
+.room-list strong, .room-list small { display: block; }
+.room-list strong { font-weight: 650; font-size: .91rem; }
+.room-list small { color: var(--mute); font-size: .74rem; }
+.list-price { text-align: right; font-weight: 600; font-size: .82rem; }
+.sheet-foot { padding-block: .85rem 1.1rem; border-top: 1px solid var(--line); font-size: .88rem; }
+.photo-dialog { width: min(96vw,75rem); max-width: 98vw; max-height: 95vh; max-height: 95dvh; color: var(--cream); background: #201711; border: 1px solid #76624e; border-radius: .75rem; }
+.photo-toolbar, .photo-nav { display: flex; align-items: center; gap: .8rem; padding: .65rem 1.1rem; }
+.photo-toolbar { justify-content: space-between; }
+.photo-toolbar h2 { font-size: clamp(1.7rem,3vw,2.65rem); }
+.photo-close, .angle-arrow { border-color: #a68e76; color: var(--cream); }
+.photo-close:hover, .angle-arrow:hover { background: #554236; }
+.photo-view { min-height: 0; overflow: hidden; touch-action: pan-y pinch-zoom; }
+.photo-view img { width: 100%; max-height: 68vh; max-height: 68dvh; object-fit: contain; }
+.photo-nav { justify-content: center; font-size: .85rem; letter-spacing: .04em; }
+html:has(.room-sheet[open]), html:has(.photo-dialog[open]) { overflow: hidden; }
+.turn-home #about, .turn-home #how-it-works, .turn-home #contact { scroll-margin-top: 5.15rem; }
+@media (max-width:44rem) {
+    .room-showcase { scroll-margin-top: 4.2rem; padding-block: 1.55rem 2.2rem; }
+    .turn-home #about, .turn-home #how-it-works, .turn-home #contact { scroll-margin-top: 4.2rem; }
+    .turn-head { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: .25rem .45rem; margin-bottom: .8rem; }
+    .turn-head > div { display: contents; }
+    .turn-head h2 { grid-column: 1/-1; font-size: clamp(2.85rem,11vw,4.2rem); }
+    .turn-head p { grid-column: 1; font-size: .82rem; margin: 0; }
+    .drag-hint { display: none; }
+    .compare-open { font-size: .78rem; gap: .4rem; padding: .45rem .7rem; min-height: 2.75rem; }
+    .compare-open .long-word { display: none; }
+    .turn-theatre { width: 96%; border-radius: .7rem; }
+    .turn-stage { height: clamp(16.6rem,70vw,25rem); }
+    .turn-stage.ready .turn-card { width: 79%; height: 87%; }
+    .turn-caption { padding: 2.7rem 1rem 1.05rem; }
+    .turn-caption p { font-size: .62rem; gap: .4rem; margin-bottom: .3rem; }
+    .turn-caption p::before { width: .9rem; }
+    .turn-caption h3 { font-size: clamp(2.3rem,8.8vw,3.7rem); }
+    .enlarge-photo { top: .4rem; right: .4rem; }
+    .turn-dock { grid-template-columns: 1fr auto; row-gap: .8rem; padding: .8rem 1rem .85rem; }
+    .turn-book { grid-column: 2; grid-row: 1; padding-inline: 1rem; font-size: .86rem; }
+    .photo-picker { grid-column: 1/-1; grid-row: 2; display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding-top: .6rem; border-top: 1px solid var(--rim); }
+    .photo-picker .dock-label { margin: 0; }
+    .photo-choices button { width: 3.1rem; }
+    .turn-navigator { gap: .52rem; margin-top: .58rem; }
+    .turn-index { flex: 1; max-width: 17rem; }
+    .turn-index button { width: auto; flex: 1; padding-inline: .1rem; }
+    .turn-count { font-size: .72rem; letter-spacing: .065em; }
+    .room-sheet { inset: auto 0 0; width: 100%; max-width: 100%; margin: 0 auto; max-height: 86vh; max-height: 86dvh; border-radius: 1.1rem 1.1rem 0 0; }
+    .room-list button { grid-template-columns: 2.85rem 1fr auto; gap: .55rem; }
+    .room-list img { width: 2.85rem; height: 2.4rem; }
+    .photo-toolbar, .photo-nav { padding: .55rem .8rem; }
+}
+@media (max-height: 28rem) {
+    .room-sheet { max-height: 96vh; max-height: 96dvh; }
+    .photo-view img { max-height: 56vh; max-height: 56dvh; }
+}
+@media (prefers-reduced-motion:reduce) { .turn-photo { transition: none; } }
+    </style>
+</head>
+<body class="turn-home">
 @php
-    $phone = '01700000000';
-    $email = 'hello@mclovinresort.com';
-    $location = 'McLovin Valley, Rangamati, Bangladesh';
+    $home = route('welcome');
+    $links = [
+        'rooms' => 'Rooms & rates',
+        'about' => 'The resort',
+        'how-it-works' => 'Your stay',
+        'contact' => 'Contact',
+    ];
+    $user = auth()->user();
+    $count = $rooms->count();
+    $first = $rooms->first();
+    $quickRooms = $rooms->where('bookable', true);
+    $heroPhotos = [
+        'coastal-lobby.webp' => 'The lobby · McLovin Hotel on the walnut back wall',
+        'terrace.webp' => 'The terrace · Looking out to sea',
+        'shore.webp' => 'The shoreline · The Bay of Bengal at dusk',
+    ];
+@endphp
 
-    $facebook = 'https://www.facebook.com/profile.php?id=100078951246241';
-    $whatsapp = 'https://wa.me/8801700000000';
+<a class="skip" href="#content">Skip to content</a>
 
-    $logo = asset('images/logo.jpg');
-    $heroImage = null;
+<header class="mast">
+    <div class="wrap bar">
+        <a class="brand" href="{{ $home }}">
+            <img src="{{ asset('mclovin/monogram.webp') }}" width="44" height="44" alt="">
+            McLovin Hotel
+        </a>
+        <nav class="nav" aria-label="Main navigation">
+            @foreach($links as $id => $label)
+                <a href="{{ $home }}#{{ $id }}">{{ $label }}</a>
+            @endforeach
+        </nav>
+        <details class="menu">
+            <summary>Menu</summary>
+            <nav aria-label="Hotel menu">
+                @foreach($links as $id => $label)
+                    <a href="{{ $home }}#{{ $id }}">{{ $label }}</a>
+                @endforeach
+                @guest
+                    <a href="{{ route('guest.login') }}">Guest login</a>
+                    <a href="{{ route('guest.register') }}">Create guest account</a>
+                    <a href="{{ route('login') }}">Staff login</a>
+                @else
+                    @if($user->isGuest() || $user->canViewBookings())
+                        <a href="{{ route($user->isGuest() ? 'guest.dashboard' : 'dashboard') }}">My dashboard</a>
+                    @endif
+                    <form method="post" action="{{ route($user->isGuest() ? 'guest.logout' : 'logout') }}">
+                        @csrf
+                        <button>Sign out</button>
+                    </form>
+                @endguest
+            </nav>
+        </details>
+        <a class="btn blue" href="{{ route('public.book') }}">Book a stay <span aria-hidden="true">→</span></a>
+    </div>
+</header>
 
-    foreach (['image/cover.jpg', 'images/cover.jpg'] as $imagePath) {
-        if (is_file(public_path($imagePath))) {
-            $heroImage = asset($imagePath);
-            break;
+<main id="content" tabindex="-1">
+    @foreach(['success', 'warning', 'error'] as $flash)
+        @if(session($flash))
+            <div class="wrap notice" role="{{ $flash === 'error' ? 'alert' : 'status' }}">{{ session($flash) }}</div>
+        @endif
+    @endforeach
+    @if($errors->any())
+        <div class="wrap notice" role="alert">
+            <strong>Please check these details.</strong>
+            <ul>
+                @foreach($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
+<section class="arrival">
+    <div class="wrap hero-grid">
+        <div class="hero-copy">
+            <p class="kicker">Cox’s Bazar · Bangladesh</p>
+            <h1>Check in.<br><em>Switch off.</em></h1>
+            <p>A quiet stay on the Bay of Bengal, from the warm light of the lobby to the last blue hour on the shore.</p>
+            <a class="light-link" href="#rooms">Explore rooms & rates <span aria-hidden="true">↓</span></a>
+        </div>
+        <figure class="gallery" aria-label="Around McLovin Hotel">
+            <div class="frames" role="group" aria-label="Around McLovin Hotel" tabindex="0">
+                @foreach($heroPhotos as $file => $caption)
+                    <img class="frame" src="{{ asset('mclovin/'.$file) }}" alt="{{ $caption }}" draggable="false"
+                         loading="{{ $loop->first ? 'eager' : 'lazy' }}" @if($loop->first) fetchpriority="high" @endif>
+                @endforeach
+            </div>
+            <figcaption class="rail" hidden>
+                <button type="button" data-prev aria-label="Previous photograph of Around McLovin Hotel">←</button>
+                <span data-caption aria-live="polite"></span>
+                <button type="button" data-next aria-label="Next photograph of Around McLovin Hotel">→</button>
+            </figcaption>
+        </figure>
+    </div>
+
+    @if($quickRooms->isNotEmpty())
+        <form class="wrap quick" method="get" action="{{ route('public.book') }}" data-dates>
+            <label>Room
+                <select name="room" required>
+                    <option value="">Select a room</option>
+                    @foreach($quickRooms as $room)
+                        <option value="{{ $room['id'] }}">{{ $room['name'] }}</option>
+                    @endforeach
+                </select>
+            </label>
+            @foreach(['check_in' => 'Check-in', 'check_out' => 'Check-out'] as $field => $text)
+                @php
+                    $date = old($field, request()->query()[$field] ?? '');
+                    $minimum = $field === 'check_in' ? today() : today()->addDay();
+                @endphp
+                <label>{{ $text }}
+                    <input type="date" name="{{ $field }}" min="{{ $minimum->toDateString() }}"
+                           value="{{ is_string($date) ? $date : '' }}" required>
+                </label>
+            @endforeach
+            <button class="btn blue">Review my stay →</button>
+        </form>
+    @endif
+</section>
+
+<section id="rooms" class="room-showcase" aria-labelledby="rooms-heading"
+         @if($first) data-room-turn aria-roledescription="carousel" @endif>
+    <div class="wrap turn-head">
+        <div>
+            <h2 id="rooms-heading">Rooms <em>&amp; rates.</em></h2>
+            @if($count > 1)
+                <p id="turn-help">Swipe <span class="drag-hint">or drag </span>to explore all {{ $count }} rooms.</p>
+            @endif
+        </div>
+        @if($first)
+            <button type="button" class="compare-open" aria-label="Compare rooms" aria-haspopup="dialog" hidden>
+                <span class="list-mark" aria-hidden="true"></span>
+                <span>Compare<span class="long-word"> rooms</span></span>
+            </button>
+            <noscript><a class="text-link" href="{{ route('public.book') }}">View all rooms →</a></noscript>
+        @endif
+    </div>
+
+    @if(!$first)
+        <p class="wrap">Room listings are being updated. <a href="#contact">Contact reception.</a></p>
+    @else
+        <div class="turn-theatre">
+            <div class="turn-stage" role="group" aria-label="Room photographs" tabindex="0"
+                 @if($count > 1) aria-describedby="turn-help" @endif>
+                @foreach($rooms as $room)
+                    <article class="turn-card" role="group" aria-roledescription="slide"
+                             aria-label="{{ $loop->iteration }} of {{ $count }}. {{ $room['name'] }}"
+                             data-id="{{ $room['id'] }}" data-name="{{ $room['name'] }}" data-number="{{ $room['number'] }}"
+                             data-rate="{{ $room['rate'] }}" data-price="{{ $room['price'] }}"
+                             data-url="{{ $room['url'] }}" data-action="{{ $room['action'] }}">
+                        @forelse($room['photos'] as $photo)
+                            <img class="turn-photo {{ $loop->first ? 'is-visible' : '' }}" data-src="{{ $photo }}"
+                                 @if($loop->first) src="{{ $photo }}" @endif
+                                 alt="{{ $room['name'] }} · View {{ $loop->iteration }}" draggable="false" loading="{{ $loop->parent->first && $loop->first ? 'eager' : 'lazy' }}" decoding="async">
+                        @empty
+                            <span class="missing-photo">Room photographs coming soon</span>
+                        @endforelse
+                        <div class="turn-caption">
+                            <p>@if($room['name'] !== 'Room '.$room['number'])Room {{ $room['number'] }} · @endif{{ $room['type'] }}</p>
+                            <h3>{{ $room['name'] }}</h3>
+                            <noscript><a class="fallback-action" href="{{ $room['url'] }}">{{ $room['price'] }} · {{ $room['action'] }} →</a></noscript>
+                        </div>
+                        <button type="button" class="enlarge-photo" aria-label="Enlarge photo of {{ $room['name'] }}"
+                                aria-haspopup="dialog" hidden><span class="expand-mark" aria-hidden="true"></span></button>
+                    </article>
+                @endforeach
+            </div>
+
+            <div class="turn-dock" hidden>
+                <div class="turn-price">
+                    <small class="dock-label">Nightly rate</small>
+                    <strong>{{ $first['price'] }}</strong>
+                </div>
+                <div class="photo-picker" hidden>
+                    <span class="dock-label" id="angle-label">Room photos</span>
+                    <div class="photo-choices" role="group" aria-labelledby="angle-label">
+                        @for($i = 0; $i < 3; $i++)
+                            <button type="button" hidden><img alt="" draggable="false"></button>
+                        @endfor
+                    </div>
+                </div>
+                <a class="btn turn-book" href="{{ $first['url'] }}">
+                    <span data-link-text>{{ $first['action'] }}</span> <span aria-hidden="true">→</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="turn-navigator" role="group" aria-label="Choose a room" hidden>
+            <button type="button" data-prev-room aria-label="Previous room">←</button>
+            <span class="turn-count" aria-hidden="true">01 / {{ $count }}</span>
+            <div class="turn-index" role="group" aria-label="Jump to a room">
+                @foreach($rooms as $room)
+                    <button type="button" data-jump="{{ $loop->index }}"
+                            aria-label="Go to room {{ $room['number'] }}, {{ $room['name'] }}"></button>
+                @endforeach
+            </div>
+            <button type="button" data-next-room aria-label="Next room">→</button>
+        </div>
+        <span class="sr" data-room-status role="status" aria-atomic="true"></span>
+
+        <dialog class="room-sheet" aria-labelledby="compare-title">
+            <div class="sheet-head">
+                <h2 id="compare-title">Compare rooms</h2>
+                <button type="button" class="compare-close" aria-label="Close room comparison">×</button>
+            </div>
+            <div class="sheet-sort">
+                <p>{{ $count }} {{ $count === 1 ? 'room' : 'rooms' }} · Nightly rate</p>
+                <select aria-label="Sort rooms">
+                    <option value="number">Room number</option>
+                    <option value="low">Lowest rate first</option>
+                    <option value="high">Highest rate first</option>
+                </select>
+            </div>
+            <ul class="room-list">
+                @foreach($rooms as $room)
+                    <li data-index="{{ $loop->index }}">
+                        <button type="button">
+                            @if(isset($room['photos'][0]))
+                                <img src="{{ $room['photos'][0] }}" alt="" loading="lazy">
+                            @else
+                                <span class="missing-thumb" aria-hidden="true"></span>
+                            @endif
+                            <span>
+                                <small>{{ $room['name'] === 'Room '.$room['number'] ? $room['type'] : 'Room '.$room['number'] }}</small>
+                                <strong>{{ $room['name'] }}</strong>
+                            </span>
+                            <span class="list-price">{{ $room['price'] }}</span>
+                        </button>
+                    </li>
+                @endforeach
+            </ul>
+            <div class="sheet-foot">
+                <a class="text-link" href="{{ route('public.book', $dates) }}">View full room catalogue →</a>
+            </div>
+        </dialog>
+
+        <dialog class="photo-dialog" aria-labelledby="photo-room">
+            <div class="photo-toolbar">
+                <h2 id="photo-room">{{ $first['name'] }}</h2>
+                <button type="button" class="photo-close" aria-label="Close enlarged photo">×</button>
+            </div>
+            <div class="photo-view"><img alt="" draggable="false"></div>
+            <div class="photo-nav">
+                <button type="button" class="angle-arrow" data-photo-prev aria-label="Previous photo">←</button>
+                <span data-photo-count role="status" aria-atomic="true"></span>
+                <button type="button" class="angle-arrow" data-photo-next aria-label="Next photo">→</button>
+            </div>
+        </dialog>
+    @endif
+</section>
+
+<section class="resort" id="about">
+    <img src="{{ asset('mclovin/reception.png') }}" loading="lazy" alt="A sheltered terrace looking over the coast at Cox’s Bazar">
+    <div>
+        <p class="kicker">The resort</p>
+        <h2>At the edge<br>of the <em>bay.</em></h2>
+        <p>The coast sets the pace here. Step out into the light of Cox’s Bazar, then come back to timber, soft linen and a room of your own.</p>
+        <a class="light-link" href="#contact">Talk to reception →</a>
+    </div>
+</section>
+
+<section class="wrap section" id="how-it-works">
+    <p class="kicker">Your stay</p>
+    <h2>From dates <em>to arrival.</em></h2>
+    <ol class="steps">
+        <li><h3>Choose your room</h3><p>Compare the photos and nightly rates, then enter your dates and guest details.</p></li>
+        <li><h3>Send your receipt</h3><p>After requesting your stay, submit your payment details for reception to review.</p></li>
+        <li><h3>Look for confirmation</h3><p>Once the team confirms your reservation, you’ll receive your confirmation by email.</p></li>
+    </ol>
+</section>
+
+<section class="contact" id="contact">
+    <div class="wrap section-head">
+        <div>
+            <p class="kicker">Contact · Cox’s Bazar</p>
+            <h2>Ask <em>reception.</em></h2>
+        </div>
+        <address>
+            <a href="mailto:hello@mclovinresort.com">hello@mclovinresort.com</a>
+            <a href="tel:+8801700000000">+880 1700 000000</a>
+            <span><a href="https://wa.me/8801700000000">WhatsApp →</a> ·
+                <a href="https://www.facebook.com/profile.php?id=100078951246241">Facebook →</a></span>
+        </address>
+    </div>
+</section>
+</main>
+
+<footer class="foot">
+    <div class="wrap foot-row">
+        <a class="brand" href="{{ $home }}">McLovin Hotel</a>
+        <span>Cox’s Bazar, Bangladesh</span>
+        <a href="{{ $home }}#contact">Contact reception →</a>
+    </div>
+</footer>
+
+<script>
+document.querySelectorAll(".gallery").forEach(gallery => {
+    const rail = gallery.querySelector(".rail");
+    if (!rail) return;
+    const strip = gallery.querySelector(".frames");
+    const slides = [...strip.querySelectorAll(".frame")];
+    const caption = rail.querySelector("[data-caption]");
+    let active = 0;
+    let start = null;
+    let lastWheel = 0;
+
+    function show(index) {
+        active = (index + slides.length) % slides.length;
+        slides.forEach((slide, i) => {
+            const offset = (i - active + slides.length) % slides.length;
+            let side = "front";
+            if (offset) side = offset <= slides.length / 2 ? "right" : "left";
+            slide.dataset.side = side;
+            slide.setAttribute("aria-hidden", String(i !== active));
+        });
+        const name = slides[active].alt.split(" · ")[0];
+        caption.textContent = (active + 1) + " / " + slides.length + "　·　" + name;
+    }
+
+    show(0);
+    strip.classList.add("ready");
+    rail.hidden = false;
+    rail.querySelector("[data-prev]").onclick = () => show(active - 1);
+    rail.querySelector("[data-next]").onclick = () => show(active + 1);
+
+    gallery.addEventListener("keydown", event => {
+        if (!["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+        event.preventDefault();
+        show(active + (event.key === "ArrowRight" ? 1 : -1));
+    });
+    strip.addEventListener("pointerdown", event => {
+        if (!event.isPrimary || event.button !== 0) return;
+        start = { x: event.clientX, y: event.clientY, id: event.pointerId };
+        strip.setPointerCapture(event.pointerId);
+    });
+    strip.addEventListener("pointerup", event => {
+        if (!start || start.id !== event.pointerId) return;
+        const dx = event.clientX - start.x;
+        const dy = event.clientY - start.y;
+        start = null;
+        if (Math.abs(dx) > 35 && Math.abs(dx) > Math.abs(dy)) show(active + (dx < 0 ? 1 : -1));
+    });
+    strip.addEventListener("pointercancel", () => { start = null; });
+    strip.addEventListener("wheel", event => {
+        if (event.ctrlKey || !event.deltaX || Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
+        event.preventDefault();
+        const now = performance.now();
+        if (!lastWheel || now - lastWheel > 180) show(active + Math.sign(event.deltaX));
+        lastWheel = now;
+    }, { passive: false });
+});
+
+const quick = document.querySelector("form[data-dates]");
+if (quick) {
+    const arrival = quick.elements.check_in;
+    const departure = quick.elements.check_out;
+    const earliest = departure.min;
+
+    function syncDates() {
+        departure.min = arrival.value && arrival.validity.valid
+            ? new Date(arrival.valueAsNumber + 86400000).toISOString().slice(0, 10)
+            : earliest;
+    }
+
+    quick.addEventListener("input", syncDates);
+    window.addEventListener("pageshow", syncDates);
+    syncDates();
+}
+
+const menu = document.querySelector(".menu");
+if (menu) {
+    document.addEventListener("click", event => {
+        if (!menu.contains(event.target) || event.target.closest("a")) menu.open = false;
+    });
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape" && menu.open) {
+            menu.open = false;
+            menu.querySelector("summary").focus();
+        }
+    });
+}
+
+document.querySelectorAll('[data-room-turn]').forEach(section => {
+    const find = selector => section.querySelector(selector);
+    const stage = find('.turn-stage');
+    const cards = [...stage.children];
+    const count = cards.length;
+    const photos = cards.map(card => [...card.querySelectorAll('.turn-photo')]);
+    const angles = cards.map(() => 0);
+    const expand = cards.map(card => card.querySelector('.enlarge-photo'));
+    const dots = [...section.querySelectorAll('[data-jump]')];
+    const thumbs = [...section.querySelectorAll('.photo-choices button')];
+    const compare = find('.room-sheet');
+    const compareButton = find('.compare-open');
+    const list = find('.room-list');
+    const rows = [...list.children];
+    const viewer = find('.photo-dialog');
+    const photoView = find('.photo-view');
+    const link = find('.turn-book');
+    const status = find('[data-room-status]');
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const wrap = (value, size) => ((value % size) + size) % size;
+    const distance = value => value - Math.round(value / count) * count;
+    const storageKey = 'mclovin-room:' + location.pathname;
+
+    let target = 0;
+    let position = 0;
+    let frame = 0;
+
+    function showPhoto(value, announce = false) {
+        const active = wrap(target, count);
+        const card = cards[active];
+        const pictures = photos[active];
+        const angle = pictures.length ? wrap(value, pictures.length) : 0;
+        const chosen = pictures[angle];
+        angles[active] = angle;
+
+        pictures.forEach((img, i) => {
+            img.classList.toggle('is-visible', i === angle);
+            img.setAttribute('aria-hidden', String(i !== angle));
+            if (i === angle && !img.hasAttribute('src')) img.src = img.dataset.src;
+        });
+
+        thumbs.forEach((button, i) => {
+            button.hidden = !pictures[i];
+            if (button.hidden) return;
+            const thumb = button.querySelector('img');
+            if (thumb.src !== pictures[i].dataset.src) thumb.src = pictures[i].dataset.src;
+            button.setAttribute('aria-label', 'Show photo ' + (i + 1) + ' of ' + card.dataset.name);
+            button.setAttribute('aria-pressed', String(i === angle));
+            button.tabIndex = i === angle ? 0 : -1;
+        });
+
+        find('.photo-picker').hidden = !chosen;
+
+        const url = new URL(card.dataset.url, location.href);
+        if (card.dataset.url !== '#contact') {
+            if (angle > 0) url.searchParams.set('photo', angle + 1);
+            if (quick) {
+                for (const date of [quick.elements.check_in, quick.elements.check_out]) {
+                    if (date.value && date.validity.valid) url.searchParams.set(date.name, date.value);
+                    else url.searchParams.delete(date.name);
+                }
+            }
+        }
+        link.href = url.href;
+
+        if (!chosen) return;
+        const label = 'Photo ' + (angle + 1) + ' of ' + pictures.length;
+        if (viewer.open) {
+            const image = photoView.querySelector('img');
+            image.src = chosen.dataset.src;
+            image.alt = chosen.alt;
+            viewer.querySelector('h2').textContent = card.dataset.name;
+            find('[data-photo-count]').textContent = label;
+            viewer.querySelectorAll('.angle-arrow').forEach(button => {
+                button.hidden = pictures.length < 2;
+            });
+        } else if (announce) {
+            status.textContent = card.dataset.name + '. ' + label + '.';
         }
     }
 
-    $featuredRooms = collect($rooms ?? [])->take(6);
-
-    $currentUser = auth()->user();
-    $isGuest = $currentUser && $currentUser->isGuest();
-
-    $isStaff = $currentUser && $currentUser->hasAnyRole([
-        'admin',
-        'manager',
-        'reception',
-    ]);
-@endphp
-
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0, viewport-fit=cover"
-    >
-
-    <title>McLovin Resort | Less Rush. More Living.</title>
-
-    <meta name="theme-color" content="#193d32">
-
-    <meta
-        name="description"
-        content="Explore rooms at McLovin Resort, plan your stay and manage your reservations through your guest account."
-    >
-
-    <style>
-        :root {
-            --forest: #193d32;
-            --forest-dark: #112d26;
-            --cream: #f7f5ef;
-            --paper: #fffefa;
-            --ink: #243e34;
-            --muted: #68776c;
-            --gold: #e5bd7c;
-            --line: #d9ded4;
-            --radius: 18px;
-            --max: 1280px;
-            --ease: cubic-bezier(.22, 1, .36, 1);
-        }
-
-        * {
-            box-sizing: border-box;
-        }
-
-        html {
-            scroll-behavior: smooth;
-            scroll-padding-top: 110px;
-        }
-
-        body {
-            margin: 0;
-            background: var(--cream);
-            color: var(--ink);
-            font-family: Arial, Helvetica, sans-serif;
-            line-height: 1.65;
-        }
-
-        a {
-            color: inherit;
-            text-decoration: none;
-        }
-
-        button,
-        input {
-            font: inherit;
-        }
-
-        button,
-        a {
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        button {
-            cursor: pointer;
-        }
-
-        img {
-            display: block;
-            max-width: 100%;
-        }
-
-        h1,
-        h2,
-        h3,
-        p {
-            margin-top: 0;
-        }
-
-        h1,
-        h2,
-        h3 {
-            line-height: 1.08;
-        }
-
-        h1,
-        h2 {
-            font-family: Georgia, 'Times New Roman', serif;
-            font-weight: 400;
-        }
-
-        ::selection {
-            background: var(--gold);
-            color: var(--forest-dark);
-        }
-
-        :focus-visible {
-            outline: 3px solid #b56c25;
-            outline-offset: 5px;
-        }
-
-        main {
-            overflow: clip;
-        }
-
-        .container {
-            width: min(var(--max), calc(100% - 96px));
-            margin-inline: auto;
-        }
-
-        .section {
-            padding: 110px 0;
-        }
-
-        .eyebrow {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            margin-bottom: 22px;
-            font-size: 10px;
-            font-weight: 700;
-            letter-spacing: 2.8px;
-            text-transform: uppercase;
-        }
-
-        .eyebrow::before {
-            content: '';
-            width: 27px;
-            height: 1px;
-            flex-shrink: 0;
-            background: currentColor;
-        }
-
-        .muted {
-            color: var(--muted);
-        }
-
-        .actions {
-            display: flex;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 12px;
-        }
-
-        .btn {
-            position: relative;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 24px;
-            min-height: 50px;
-            padding: 13px 23px;
-            border: 1px solid transparent;
-            border-radius: 7px;
-            font-size: 12px;
-            font-weight: 700;
-            letter-spacing: .2px;
-            line-height: 1.5;
-            text-align: center;
-            transition:
-                transform .35s var(--ease),
-                background .25s,
-                box-shadow .35s;
-        }
-
-        .btn span {
-            display: inline-block;
-            transition: transform .35s var(--ease);
-        }
-
-        .btn:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 10px 24px #112d2612;
-        }
-
-        .btn:hover span {
-            transform: translate(3px, -2px);
-        }
-
-        .btn-green {
-            background: var(--forest);
-            color: #ffffff;
-        }
-
-        .btn-green:hover {
-            background: #295744;
-        }
-
-        .btn-gold {
-            background: var(--gold);
-            color: var(--forest-dark);
-        }
-
-        .btn-gold:hover {
-            background: #f1cd96;
-        }
-
-        .btn-outline {
-            border-color: #adb8aa;
-            background: transparent;
-            color: var(--forest);
-        }
-
-        .btn-outline:hover {
-            background: #e9ece2;
-        }
-
-        .btn-white-outline {
-            border-color: #ffffff61;
-            background: #ffffff06;
-            color: #ffffff;
-            backdrop-filter: blur(8px);
-        }
-
-        .btn-white-outline:hover {
-            background: #ffffff17;
-        }
-
-        .skip-link {
-            position: fixed;
-            top: -100px;
-            left: 20px;
-            padding: 12px 20px;
-            z-index: 1000;
-            background: #ffffff;
-        }
-
-        .skip-link:focus {
-            top: 15px;
-        }
-
-        /* Header */
-
-        .site-header {
-            position: sticky;
-            top: 0;
-            z-index: 100;
-            background: #f7f5eff5;
-            border-bottom: 1px solid var(--line);
-            backdrop-filter: blur(18px);
-            transition: box-shadow .3s;
-        }
-
-        .site-header.scrolled {
-            box-shadow: 0 6px 24px #112d260c;
-        }
-
-        .scroll-progress {
-            position: absolute;
-            bottom: -1px;
-            left: 0;
-            width: 100%;
-            height: 2px;
-            background: #a98044;
-            transform: scaleX(0);
-            transform-origin: left;
-            pointer-events: none;
-        }
-
-        .nav {
-            min-height: 92px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 25px;
-        }
-
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            flex-shrink: 0;
-        }
-
-        .brand-logo {
-            width: 44px;
-            height: 44px;
-            object-fit: contain;
-            border-radius: 50%;
-            background: #ffffff;
-        }
-
-        .brand-mark {
-            width: 44px;
-            height: 44px;
-            border: 1px solid #9ba88b;
-            border-radius: 50%;
-            display: grid;
-            place-items: center;
-            font: 25px Georgia, serif;
-        }
-
-        .brand-name {
-            display: block;
-            font: 23px/1.2 Georgia, serif;
-            letter-spacing: -.8px;
-        }
-
-        .brand-subtitle {
-            display: block;
-            margin-top: 5px;
-            font-size: 8px;
-            font-weight: 700;
-            letter-spacing: 2.3px;
-            text-transform: uppercase;
-            color: var(--muted);
-        }
-
-        .desktop-nav {
-            display: flex;
-            align-items: center;
-            gap: 27px;
-        }
-
-        .nav-link {
-            position: relative;
-            display: inline-flex;
-            align-items: center;
-            min-height: 44px;
-            font-size: 12px;
-        }
-
-        .nav-link::after {
-            content: '';
-            position: absolute;
-            bottom: 5px;
-            left: 0;
-            width: 100%;
-            height: 1px;
-            background: var(--forest);
-            transform: scaleX(0);
-            transform-origin: left;
-            transition: transform .35s var(--ease);
-        }
-
-        .nav-link:hover::after {
-            transform: scaleX(1);
-        }
-
-        .nav-tools {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-        }
-
-        .access-wrap {
-            display: flex;
-            align-items: center;
-            gap: 9px;
-        }
-
-        .access-caption {
-            font-size: 9px;
-            text-transform: uppercase;
-            letter-spacing: 1.4px;
-            color: var(--muted);
-        }
-
-        .access-switch {
-            display: inline-flex;
-            align-items: center;
-            border: 1px solid #bac4b6;
-            border-radius: 30px;
-            padding: 4px;
-            background: #eeeee5;
-            white-space: nowrap;
-        }
-
-        .access-switch a {
-            display: grid;
-            place-items: center;
-            min-height: 34px;
-            min-width: 59px;
-            padding: 6px 12px;
-            border-radius: 24px;
-            font-size: 11px;
-            font-weight: 700;
-            transition: background .25s, color .25s;
-        }
-
-        .access-switch a:first-child {
-            background: var(--forest);
-            color: #ffffff;
-        }
-
-        .access-switch a:hover {
-            background: #315943;
-            color: #ffffff;
-        }
-
-        .access-divider {
-            padding: 0 2px;
-            color: #929e8c;
-            font-size: 12px;
-        }
-
-        .logout-form {
-            margin: 0;
-        }
-
-        .logout-button {
-            padding: 10px;
-            border: 0;
-            background: none;
-            color: var(--muted);
-            font-size: 12px;
-            min-height: 44px;
-        }
-
-        .account-link {
-            max-width: 165px;
-            font-size: 12px;
-            font-weight: 700;
-        }
-
-        .mobile-menu {
-            display: none;
-        }
-
-        .mobile-links {
-            background: var(--cream);
-        }
-
-        /* Hero */
-
-        .hero {
-            position: relative;
-            min-height: 710px;
-            min-height: min(850px, 88svh);
-            isolation: isolate;
-            display: flex;
-            align-items: center;
-            overflow: hidden;
-            background:
-                radial-gradient(
-                    ellipse at 85% 30%,
-                    #78937b70,
-                    transparent 48%
-                ),
-                linear-gradient(120deg, #14362c, #56715b);
-            color: #ffffff;
-        }
-
-        .hero-photo {
-            position: absolute;
-            z-index: -3;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            animation: scene-in 1.8s var(--ease) both;
-        }
-
-        .hero::after {
-            content: '';
-            position: absolute;
-            z-index: -2;
-            inset: 0;
-            background:
-                linear-gradient(
-                    90deg,
-                    #09251ed9,
-                    #09251e65 66%,
-                    #09251e25
-                ),
-                linear-gradient(0deg, #09251e7a, transparent 40%);
-        }
-
-        .hero::before {
-            content: '';
-            position: absolute;
-            z-index: -1;
-            inset: 22px;
-            border: 1px solid #ffffff24;
-            pointer-events: none;
-        }
-
-        .hero-content {
-            position: relative;
-            padding: 85px 0 130px;
-        }
-
-        .hero .eyebrow {
-            color: #e9d0a8;
-            animation: rise-in .9s .1s var(--ease) both;
-        }
-
-        .hero h1 {
-            max-width: 860px;
-            font-size: clamp(68px, 7.5vw, 112px);
-            line-height: .99;
-            letter-spacing: -4.5px;
-            margin-bottom: 28px;
-            animation: rise-in 1s .2s var(--ease) both;
-        }
-
-        .hero h1 em {
-            font-weight: 400;
-            color: #e5c895;
-        }
-
-        .hero-description {
-            max-width: 400px;
-            color: #e3e8dc;
-            font-size: 14px;
-            line-height: 1.9;
-            margin-bottom: 30px;
-            animation: rise-in 1s .3s var(--ease) both;
-        }
-
-        .hero-content > .actions {
-            animation: rise-in 1s .4s var(--ease) both;
-        }
-
-        .hero-note {
-            font-size: 10px;
-            color: #d9e1d4;
-            margin: 21px 0 0;
-            max-width: 390px;
-            animation: rise-in 1s .5s var(--ease) both;
-        }
-
-        .hero-stamp {
-            position: absolute;
-            right: 0;
-            top: 24%;
-            width: 138px;
-            height: 138px;
-            border: 1px solid #ffffff70;
-            border-radius: 50%;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            transform: rotate(9deg);
-            background: #173c3210;
-            backdrop-filter: blur(3px);
-        }
-
-        .hero-stamp span {
-            font-size: 8px;
-            letter-spacing: 2px;
-            text-transform: uppercase;
-        }
-
-        .hero-stamp b {
-            font: italic 28px/1.4 Georgia, serif;
-            font-weight: 400;
-        }
-
-        .hero-stamp i {
-            font-style: normal;
-            font-size: 19px;
-            color: var(--gold);
-        }
-
-        .hero-bottom {
-            position: absolute;
-            left: 0;
-            right: 0;
-            bottom: 30px;
-        }
-
-        .hero-bottom-inner {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 20px;
-            font-size: 9px;
-            letter-spacing: 1.5px;
-            text-transform: uppercase;
-        }
-
-        .hero-bottom-inner a {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            min-height: 44px;
-        }
-
-        .scroll-arrow {
-            width: 32px;
-            height: 42px;
-            border: 1px solid #ffffff55;
-            border-radius: 22px;
-            display: grid;
-            place-items: center;
-            font-size: 17px;
-        }
-
-        .hero-index {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-        }
-
-        .hero-index::before {
-            content: '';
-            display: block;
-            width: 76px;
-            height: 1px;
-            background: #ffffff60;
-        }
-
-        /* Introduction */
-
-        .intro-strip {
-            position: relative;
-            background: #e9ecdf;
-            border-bottom: 1px solid var(--line);
-        }
-
-        .intro-grid {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-        }
-
-        .intro-item {
-            display: flex;
-            align-items: center;
-            gap: 20px;
-            padding: 30px 24px;
-        }
-
-        .intro-item:first-child {
-            padding-left: 0;
-        }
-
-        .intro-item + .intro-item {
-            border-left: 1px solid #ccd5c3;
-        }
-
-        .intro-number {
-            font: italic 30px Georgia, serif;
-            color: #849170;
-        }
-
-        .intro-item strong {
-            display: block;
-            font-size: 12px;
-            font-weight: 600;
-        }
-
-        .intro-item small {
-            font-size: 11px;
-            color: var(--muted);
-        }
-
-        .section-heading {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-end;
-            gap: 36px;
-            margin-bottom: 44px;
-        }
-
-        .section-heading h2 {
-            margin: 0;
-            font-size: clamp(39px, 4.4vw, 64px);
-            letter-spacing: -2px;
-        }
-
-        .section-heading .eyebrow {
-            color: #718157;
-        }
-
-        .section-description {
-            max-width: 320px;
-            margin: 0;
-            color: var(--muted);
-            font-size: 13px;
-            line-height: 1.85;
-        }
-
-        /* Rooms */
-
-        .room-grid {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 26px;
-        }
-
-        .room-card {
-            min-width: 0;
-            background: var(--paper);
-            border: 1px solid var(--line);
-            border-radius: var(--radius);
-            overflow: hidden;
-            transition:
-                transform .5s var(--ease),
-                box-shadow .5s var(--ease);
-        }
-
-        .room-card:hover {
-            transform: translateY(-7px);
-            box-shadow: 0 22px 40px #1a3b2912;
-        }
-
-        .room-media {
-            position: relative;
-            aspect-ratio: 4 / 3;
-            overflow: hidden;
-            background: #dce3d5;
-        }
-
-        .room-image {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            transition: transform .8s var(--ease);
-        }
-
-        .room-card:hover .room-image {
-            transform: scale(1.06);
-        }
-
-        .room-placeholder {
-            width: 100%;
-            height: 100%;
-            display: grid;
-            place-items: center;
-            background:
-                radial-gradient(
-                    ellipse at 30% 20%,
-                    #d7dfcb,
-                    transparent
-                ),
-                linear-gradient(135deg, #bfcfb5, #78927b);
-            color: #304f3b;
-            font: italic 24px Georgia, serif;
-        }
-
-        .room-type {
-            position: absolute;
-            top: 18px;
-            left: 18px;
-            max-width: calc(100% - 36px);
-            padding: 7px 12px;
-            border-radius: 4px;
-            background: #f7f5eff2;
-            color: var(--forest);
-            font-size: 9px;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-            backdrop-filter: blur(8px);
-        }
-
-        .room-body {
-            padding: 25px;
-        }
-
-        .room-number {
-            margin-bottom: 9px;
-            font-size: 9px;
-            text-transform: uppercase;
-            letter-spacing: 1.8px;
-            color: var(--muted);
-        }
-
-        .room-body h3 {
-            font: 400 28px/1.2 Georgia, serif;
-            letter-spacing: -.6px;
-            margin-bottom: 23px;
-            overflow-wrap: anywhere;
-        }
-
-        .room-price {
-            display: flex;
-            align-items: baseline;
-            flex-wrap: wrap;
-            gap: 6px;
-            margin-bottom: 19px;
-            border-top: 1px solid var(--line);
-            padding-top: 18px;
-        }
-
-        .room-price strong {
-            font-size: 22px;
-            font-weight: 500;
-            letter-spacing: -.7px;
-        }
-
-        .room-price span {
-            font-size: 11px;
-            color: var(--muted);
-        }
-
-        .room-price .currency {
-            font-size: 10px;
-            letter-spacing: .5px;
-            color: var(--muted);
-            margin-right: 3px;
-        }
-
-        .room-body .btn {
-            width: 100%;
-            justify-content: space-between;
-            background: transparent;
-            color: var(--forest);
-            border-color: #b8c3b1;
-        }
-
-        .room-body .btn:hover {
-            background: var(--forest);
-            color: #ffffff;
-        }
-
-        .room-unavailable {
-            display: grid;
-            place-items: center;
-            min-height: 50px;
-            margin: 0;
-            border-radius: 7px;
-            background: #edf0e7;
-            color: #6b7568;
-            font-size: 12px;
-        }
-
-        .rooms-footer {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 24px;
-            margin-top: 32px;
-            flex-wrap: wrap;
-        }
-
-        .rooms-footer p {
-            font-size: 11px;
-            color: var(--muted);
-            max-width: 590px;
-            margin: 0;
-        }
-
-        .empty-state {
-            padding: 35px;
-            border: 1px solid var(--line);
-            border-radius: 16px;
-            background: var(--paper);
-        }
-
-        /* About */
-
-        .about {
-            position: relative;
-            background: #e9ecdf;
-        }
-
-        .about-grid {
-            display: grid;
-            grid-template-columns: 1.05fr 1fr;
-            gap: 100px;
-            align-items: center;
-        }
-
-        .about-photo {
-            position: relative;
-            aspect-ratio: 5 / 6;
-            max-height: 610px;
-            border-radius: 150px 150px 12px 12px;
-            overflow: hidden;
-            background:
-                radial-gradient(
-                    ellipse at 70% 30%,
-                    #a9b99a,
-                    transparent
-                ),
-                linear-gradient(135deg, #789477, #254b3a);
-        }
-
-        .about-photo img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-
-        .about-caption {
-            position: absolute;
-            bottom: 22px;
-            left: 22px;
-            right: 22px;
-            padding: 20px 24px;
-            background: #f7f5efed;
-            border: 1px solid #ffffff70;
-            border-radius: 6px;
-            font: italic 22px/1.3 Georgia, serif;
-            backdrop-filter: blur(12px);
-        }
-
-        .about-copy > .eyebrow {
-            color: #6c7b52;
-        }
-
-        .about-copy h2 {
-            font-size: clamp(38px, 4.4vw, 64px);
-            letter-spacing: -2px;
-            margin-bottom: 25px;
-        }
-
-        .about-copy > p {
-            font-size: 13px;
-            line-height: 1.95;
-            color: #66745c;
-        }
-
-        .about-list {
-            list-style: none;
-            padding: 0;
-            margin: 30px 0;
-        }
-
-        .about-list li {
-            position: relative;
-            padding: 17px 0 17px 28px;
-            border-top: 1px solid #cad2bf;
-        }
-
-        .about-list li::before {
-            content: '↗';
-            position: absolute;
-            left: 0;
-            top: 14px;
-            color: #7a875e;
-            font-size: 17px;
-        }
-
-        .about-list strong {
-            display: block;
-            font-size: 12px;
-            margin-bottom: 4px;
-            font-weight: 600;
-        }
-
-        .about-list span {
-            display: block;
-            font-size: 12px;
-            line-height: 1.75;
-            color: #69745f;
-        }
-
-        /* Booking steps */
-
-        .steps {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 40px;
-        }
-
-        .step {
-            position: relative;
-            padding: 0 25px 0 0;
-            border-top: 1px solid #bfcab6;
-        }
-
-        .step-number {
-            display: block;
-            margin: 25px 0 32px;
-            font: italic 42px Georgia, serif;
-            color: #8d9c77;
-        }
-
-        .step h3 {
-            font: 400 25px/1.25 Georgia, serif;
-            letter-spacing: -.5px;
-            margin-bottom: 15px;
-        }
-
-        .step p {
-            font-size: 12px;
-            line-height: 1.9;
-            color: var(--muted);
-            max-width: 300px;
-            margin-bottom: 0;
-        }
-
-        .account-banner {
-            position: relative;
-            margin-top: 65px;
-            padding: 40px 45px;
-            border-radius: 14px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 35px;
-            background:
-                radial-gradient(
-                    ellipse at 100% 0,
-                    #667a4e55,
-                    transparent 60%
-                ),
-                var(--forest);
-            color: #ffffff;
-            overflow: hidden;
-        }
-
-        .account-banner h3 {
-            font: 400 30px/1.2 Georgia, serif;
-            letter-spacing: -.7px;
-            margin-bottom: 10px;
-        }
-
-        .account-banner p {
-            max-width: 550px;
-            font-size: 12px;
-            line-height: 1.8;
-            color: #c8d5c1;
-            margin: 0;
-        }
-
-        .account-banner .actions {
-            flex-shrink: 0;
-        }
-
-        .account-banner .access-switch {
-            background: #ffffff10;
-            border-color: #ffffff60;
-        }
-
-        .account-banner .access-switch a {
-            color: #ffffff;
-            min-height: 38px;
-            padding-inline: 18px;
-        }
-
-        .account-banner .access-switch a:first-child {
-            background: var(--gold);
-            color: var(--forest);
-        }
-
-        .account-banner .access-switch a:hover {
-            background: #ffffff25;
-            color: #ffffff;
-        }
-
-        /* Contact */
-
-        .contact {
-            background: #183a30;
-            color: #ffffff;
-        }
-
-        .contact-grid {
-            display: grid;
-            grid-template-columns: 1.15fr 1fr;
-            gap: 120px;
-        }
-
-        .contact .eyebrow {
-            color: #cbb584;
-        }
-
-        .contact h2 {
-            font-size: clamp(44px, 5.1vw, 75px);
-            letter-spacing: -2px;
-        }
-
-        .contact-intro {
-            max-width: 390px;
-            color: #c2cebd;
-            font-size: 13px;
-            line-height: 1.9;
-            margin-bottom: 30px;
-        }
-
-        .contact-details {
-            margin: 0;
-        }
-
-        .contact-details > div {
-            padding: 23px 0;
-            border-bottom: 1px solid #ffffff24;
-        }
-
-        .contact-details > div:first-child {
-            padding-top: 0;
-        }
-
-        .contact-details dt {
-            margin-bottom: 9px;
-            color: #a5b49e;
-            font-size: 9px;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-        }
-
-        .contact-details dd {
-            margin: 0;
-            font-size: 16px;
-            overflow-wrap: anywhere;
-        }
-
-        .contact-details a:hover,
-        .contact-social a:hover {
-            color: var(--gold);
-        }
-
-        .contact-social {
-            display: flex;
-            gap: 24px;
-            flex-wrap: wrap;
-            margin-top: 28px;
-            font-size: 11px;
-        }
-
-        /* Footer */
-
-        .site-footer {
-            background: var(--forest-dark);
-            color: #b7c4ae;
-            padding: 28px 0;
-        }
-
-        .footer-inner {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 24px;
-            flex-wrap: wrap;
-        }
-
-        .footer-inner p {
-            font-size: 10px;
-            margin: 0;
-        }
-
-        .footer-links {
-            display: flex;
-            gap: 22px;
-            flex-wrap: wrap;
-            font-size: 10px;
-        }
-
-        .mobile-booking {
-            display: none;
-        }
-
-        /* Motion */
-
-        @keyframes rise-in {
-            from {
-                opacity: 0;
-                transform: translateY(25px);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        @keyframes scene-in {
-            from {
-                transform: scale(1.065);
-            }
-
-            to {
-                transform: scale(1);
-            }
-        }
-
-        /* Large screens */
-
-        @media (min-width: 1600px) {
-            .hero {
-                min-height: 820px;
-            }
-        }
-
-        /* Smaller laptops */
-
-        @media (max-width: 1180px) {
-            .container {
-                width: calc(100% - 64px);
-            }
-
-            .desktop-nav {
-                gap: 19px;
-            }
-
-            .access-caption {
-                display: none;
-            }
-
-            .nav-tools {
-                gap: 12px;
-            }
-
-            .nav > .desktop-nav {
-                margin-left: auto;
-            }
-
-            .header-book {
-                display: none;
-            }
-
-            .hero-stamp {
-                right: 0;
-                top: 25%;
-                width: 120px;
-                height: 120px;
-            }
-
-            .hero h1 {
-                font-size: 90px;
-                max-width: 690px;
-            }
-
-            .about-grid {
-                gap: 60px;
-            }
-
-            .contact-grid {
-                gap: 70px;
-            }
-        }
-
-        /* Tablet */
-
-        @media (max-width: 960px) {
-            .container {
-                width: calc(100% - 48px);
-            }
-
-            .nav {
-                min-height: 82px;
-                gap: 16px;
-            }
-
-            .desktop-nav {
-                display: none;
-            }
-
-            .nav-tools {
-                margin-left: auto;
-            }
-
-            .brand-name {
-                font-size: 22px;
-            }
-
-            .brand-subtitle {
-                font-size: 7px;
-            }
-
-            .mobile-menu {
-                display: block;
-                position: relative;
-            }
-
-            .mobile-menu summary {
-                list-style: none;
-                display: grid;
-                place-items: center;
-                min-width: 42px;
-                min-height: 42px;
-                border: 1px solid #bdc7b5;
-                border-radius: 50%;
-                cursor: pointer;
-            }
-
-            .mobile-menu summary::-webkit-details-marker {
-                display: none;
-            }
-
-            .menu-lines,
-            .menu-lines::before,
-            .menu-lines::after {
-                display: block;
-                width: 16px;
-                height: 1px;
-                background: var(--forest);
-                transition: transform .25s;
-            }
-
-            .menu-lines {
-                position: relative;
-            }
-
-            .menu-lines::before,
-            .menu-lines::after {
-                content: '';
-                position: absolute;
-                left: 0;
-            }
-
-            .menu-lines::before {
-                top: -5px;
-            }
-
-            .menu-lines::after {
-                top: 5px;
-            }
-
-            .mobile-menu[open] .menu-lines {
-                background: transparent;
-            }
-
-            .mobile-menu[open] .menu-lines::before {
-                transform: translateY(5px) rotate(45deg);
-            }
-
-            .mobile-menu[open] .menu-lines::after {
-                transform: translateY(-5px) rotate(-45deg);
-            }
-
-            .mobile-links {
-                position: absolute;
-                right: 0;
-                top: calc(100% + 20px);
-                width: min(340px, calc(100vw - 48px));
-                max-height: calc(100svh - 150px);
-                overflow-y: auto;
-                display: grid;
-                gap: 4px;
-                padding: 18px;
-                border: 1px solid var(--line);
-                border-radius: 14px;
-                box-shadow: 0 20px 45px #112d2626;
-            }
-
-            .mobile-links > a:not(.btn) {
-                padding: 12px 10px;
-                font-size: 14px;
-                min-height: 44px;
-            }
-
-            .mobile-links hr {
-                border: 0;
-                border-top: 1px solid var(--line);
-                width: 100%;
-            }
-
-            .mobile-links .logout-button {
-                width: 100%;
-                text-align: left;
-            }
-
-            .mobile-menu[open] .mobile-links {
-                animation: rise-in .25s var(--ease);
-            }
-
-            .hero {
-                min-height: 690px;
-            }
-
-            .hero h1 {
-                font-size: clamp(64px, 9.5vw, 88px);
-            }
-
-            .hero-stamp {
-                top: 53%;
-                width: 105px;
-                height: 105px;
-            }
-
-            .hero-stamp b {
-                font-size: 24px;
-            }
-
-            .intro-item {
-                padding: 25px 16px;
-                gap: 12px;
-            }
-
-            .intro-item small {
-                font-size: 10px;
-            }
-
-            .section {
-                padding: 85px 0;
-            }
-
-            .room-grid {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-                gap: 20px;
-            }
-
-            .about-grid {
-                gap: 38px;
-            }
-
-            .about-photo {
-                aspect-ratio: 4 / 6;
-            }
-
-            .about-copy h2 {
-                font-size: 43px;
-            }
-
-            .about-list {
-                margin: 23px 0;
-            }
-
-            .steps {
-                gap: 25px;
-            }
-
-            .step {
-                padding-right: 0;
-            }
-
-            .account-banner {
-                padding: 32px;
-                align-items: flex-start;
-                flex-direction: column;
-            }
-
-            .contact-grid {
-                gap: 45px;
-            }
-
-            .contact h2 {
-                font-size: 52px;
-            }
-
-            .account-link {
-                max-width: 110px;
-                font-size: 11px;
-            }
-
-            .nav-tools > .logout-form {
-                display: none;
-            }
-        }
-
-        /* Mobile */
-
-        @media (max-width: 640px) {
-            html {
-                scroll-padding-top: 90px;
-            }
-
-            .container {
-                width: calc(100% - 36px);
-            }
-
-            .nav {
-                min-height: 76px;
-                gap: 10px;
-            }
-
-            .brand {
-                gap: 8px;
-            }
-
-            .brand-logo,
-            .brand-mark {
-                width: 32px;
-                height: 32px;
-            }
-
-            .brand-mark {
-                font-size: 20px;
-            }
-
-            .brand-name {
-                font-size: 18px;
-                letter-spacing: -.6px;
-            }
-
-            .brand-subtitle {
-                font-size: 6px;
-                letter-spacing: 1.15px;
-                margin-top: 4px;
-            }
-
-            .nav-tools {
-                gap: 8px;
-            }
-
-            .access-switch {
-                padding: 3px;
-            }
-
-            .access-switch a {
-                min-width: 44px;
-                min-height: 44px;
-                padding: 5px 8px;
-                font-size: 10px;
-            }
-
-            .access-divider {
-                font-size: 10px;
-                padding: 0 1px;
-            }
-
-            .mobile-menu summary {
-                min-width: 44px;
-                min-height: 44px;
-            }
-
-            .hero {
-                min-height: 640px;
-            }
-
-            .hero::before {
-                inset: 12px;
-            }
-
-            .hero::after {
-                background:
-                    linear-gradient(90deg, #09251ed9, #09251e85),
-                    linear-gradient(0deg, #09251e4d, transparent);
-            }
-
-            .hero-content {
-                padding: 65px 0 112px;
-            }
-
-            .hero .eyebrow {
-                font-size: 8px;
-                letter-spacing: 2px;
-            }
-
-            .hero h1 {
-                font-size: clamp(52px, 13.8vw, 78px);
-                letter-spacing: -2.7px;
-                max-width: 100%;
-                margin-bottom: 25px;
-            }
-
-            .hero-description {
-                max-width: 300px;
-                font-size: 12px;
-            }
-
-            .hero-content > .actions {
-                gap: 9px;
-            }
-
-            .hero-content .btn {
-                padding: 12px 17px;
-                gap: 15px;
-                font-size: 11px;
-            }
-
-            .hero-note {
-                font-size: 9px;
-                max-width: 280px;
-            }
-
-            .hero-stamp {
-                display: none;
-            }
-
-            .hero-bottom {
-                bottom: 24px;
-            }
-
-            .hero-bottom-inner {
-                font-size: 8px;
-                letter-spacing: 1px;
-            }
-
-            .hero-index {
-                display: none;
-            }
-
-            .scroll-arrow {
-                width: 27px;
-                height: 35px;
-                font-size: 14px;
-            }
-
-            .hero-bottom-inner a {
-                gap: 8px;
-            }
-
-            .intro-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .intro-item,
-            .intro-item:first-child {
-                padding: 18px 0;
-                gap: 18px;
-            }
-
-            .intro-item + .intro-item {
-                border-left: 0;
-                border-top: 1px solid #cdd5c3;
-            }
-
-            .intro-number {
-                font-size: 24px;
-            }
-
-            .intro-item small {
-                font-size: 11px;
-            }
-
-            .section {
-                padding: 66px 0;
-            }
-
-            .section-heading {
-                flex-direction: column;
-                align-items: flex-start;
-                gap: 20px;
-                margin-bottom: 29px;
-            }
-
-            .section-heading h2 {
-                font-size: 43px;
-                letter-spacing: -1.8px;
-            }
-
-            .eyebrow {
-                font-size: 8px;
-                letter-spacing: 2px;
-                margin-bottom: 16px;
-            }
-
-            .section-description {
-                font-size: 12px;
-                max-width: 320px;
-            }
-
-            .room-grid,
-            .about-grid,
-            .steps,
-            .contact-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .room-grid {
-                gap: 23px;
-            }
-
-            .room-media {
-                aspect-ratio: 16 / 11;
-            }
-
-            .room-body {
-                padding: 23px;
-            }
-
-            .room-body h3 {
-                font-size: 29px;
-            }
-
-            .rooms-footer {
-                align-items: stretch;
-                gap: 18px;
-            }
-
-            .rooms-footer .btn {
-                width: 100%;
-            }
-
-            .about-grid {
-                gap: 35px;
-            }
-
-            .about-photo {
-                aspect-ratio: 5 / 5.7;
-                max-height: 470px;
-                border-radius: 130px 130px 10px 10px;
-            }
-
-            .about-caption {
-                font-size: 21px;
-                padding: 17px;
-                bottom: 17px;
-                left: 17px;
-                right: 17px;
-            }
-
-            .about-copy h2 {
-                font-size: 45px;
-            }
-
-            .about-copy > p {
-                font-size: 12px;
-            }
-
-            .steps {
-                gap: 33px;
-            }
-
-            .step-number {
-                margin: 17px 0;
-                font-size: 35px;
-            }
-
-            .step p {
-                max-width: none;
-            }
-
-            .account-banner {
-                padding: 28px 23px;
-                margin-top: 40px;
-                gap: 23px;
-            }
-
-            .account-banner h3 {
-                font-size: 28px;
-            }
-
-            .account-banner .actions {
-                width: 100%;
-            }
-
-            .account-banner .btn {
-                padding-inline: 16px;
-                gap: 12px;
-            }
-
-            .account-banner .access-switch a {
-                padding-inline: 12px;
-            }
-
-            .contact-grid {
-                gap: 42px;
-            }
-
-            .contact h2 {
-                font-size: 49px;
-                letter-spacing: -1.9px;
-            }
-
-            .contact-intro {
-                font-size: 12px;
-            }
-
-            .contact-details dd {
-                font-size: 15px;
-            }
-
-            .footer-inner {
-                gap: 18px;
-            }
-
-            .footer-links {
-                gap: 19px;
-            }
-
-            .site-footer {
-                padding-bottom: calc(
-                    110px + env(safe-area-inset-bottom)
-                );
-            }
-
-            .mobile-booking {
-                position: fixed;
-                z-index: 80;
-                left: 12px;
-                right: 12px;
-                bottom: calc(12px + env(safe-area-inset-bottom));
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-                gap: 12px;
-                padding: 11px 13px;
-                border: 1px solid #d5ddca;
-                border-radius: 12px;
-                background: #f7f5eff5;
-                box-shadow: 0 8px 35px #102c2426;
-                backdrop-filter: blur(14px);
-            }
-
-            .mobile-booking strong {
-                display: block;
-                font-size: 11px;
-            }
-
-            .mobile-booking small {
-                display: block;
-                font-size: 9px;
-                color: var(--muted);
-            }
-
-            .mobile-booking .btn {
-                min-height: 43px;
-                padding: 10px 15px;
-                font-size: 11px;
-            }
-
-            .account-link {
-                max-width: 80px;
-                font-size: 10px;
-            }
-
-            .mobile-links {
-                width: min(340px, calc(100vw - 36px));
-            }
-        }
-
-        @media (max-width: 370px) {
-            .nav,
-            .nav-tools {
-                gap: 6px;
-            }
-
-            .brand-logo,
-            .brand-mark,
-            .brand-subtitle {
-                display: none;
-            }
-
-            .brand-name {
-                font-size: 18px;
-            }
-
-            .hero h1 {
-                font-size: 49px;
-            }
-
-            .hero-content .btn {
-                padding-inline: 13px;
-            }
-
-            .mobile-booking strong {
-                font-size: 10px;
-            }
-
-            .mobile-booking .btn {
-                padding-inline: 12px;
-            }
-
-            .footer-links {
-                font-size: 9px;
-            }
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            html {
-                scroll-behavior: auto;
-            }
-
-            *,
-            *::before,
-            *::after {
-                animation: none !important;
-                transition: none !important;
-            }
-
-            .btn:hover,
-            .room-card:hover,
-            .room-card:hover .room-image {
-                transform: none;
-            }
-        }
-    </style>
-</head>
-
-<body>
-    <a href="#main-content" class="skip-link">
-        Skip to content
-    </a>
-
-    <header class="site-header">
-        <div class="container nav">
-            <a
-                href="{{ route('welcome') }}"
-                class="brand"
-                aria-label="McLovin Resort home"
-            >
-                @if(is_file(public_path('images/logo.jpg')))
-                    <img
-                        src="{{ $logo }}"
-                        alt=""
-                        width="44"
-                        height="44"
-                        class="brand-logo"
-                    >
-                @else
-                    <span class="brand-mark" aria-hidden="true">M</span>
-                @endif
-
-                <span>
-                    <span class="brand-name">McLovin Resort</span>
-                    <span class="brand-subtitle">
-                        A little closer to nature
-                    </span>
-                </span>
-            </a>
-
-            <nav class="desktop-nav" aria-label="Main navigation">
-                <a href="#rooms" class="nav-link">Our rooms</a>
-                <a href="#about" class="nav-link">The resort</a>
-                <a href="#how-it-works" class="nav-link">Your stay</a>
-                <a href="#contact" class="nav-link">Contact</a>
-            </nav>
-
-            <div class="nav-tools">
-                @if($isGuest)
-                    <a
-                        href="{{ route('guest.dashboard') }}"
-                        class="account-link"
-                    >
-                        My Bookings ↗
-                    </a>
-
-                    <form
-                        method="POST"
-                        action="{{ route('guest.logout') }}"
-                        class="logout-form"
-                    >
-                        @csrf
-
-                        <button type="submit" class="logout-button">
-                            Sign out
-                        </button>
-                    </form>
-                @elseif($isStaff)
-                    <a
-                        href="{{ route('dashboard') }}"
-                        class="account-link"
-                    >
-                        Staff Dashboard ↗
-                    </a>
-
-                    <form
-                        method="POST"
-                        action="{{ route('logout') }}"
-                        class="logout-form"
-                    >
-                        @csrf
-
-                        <button type="submit" class="logout-button">
-                            Sign out
-                        </button>
-                    </form>
-                @elseif(!$currentUser)
-                    <div class="access-wrap">
-                        <span class="access-caption">Login</span>
-
-                        <div
-                            class="access-switch"
-                            role="group"
-                            aria-label="Guest or staff login"
-                        >
-                            <a
-                                href="{{ route('guest.login') }}"
-                                aria-label="Guest login"
-                            >
-                                Guest
-                            </a>
-
-                            <span
-                                class="access-divider"
-                                aria-hidden="true"
-                            >
-                                /
-                            </span>
-
-                            <a
-                                href="{{ route('login') }}"
-                                aria-label="Staff login"
-                            >
-                                Staff
-                            </a>
-                        </div>
-                    </div>
-                @endif
-
-                <a
-                    href="{{ route('public.book') }}"
-                    class="btn btn-green header-book"
-                >
-                    Book a stay
-                    <span aria-hidden="true">↗</span>
-                </a>
-
-                <details class="mobile-menu" id="mobileMenu">
-                    <summary aria-label="Navigation menu">
-                        <span class="menu-lines" aria-hidden="true"></span>
-                    </summary>
-
-                    <nav
-                        class="mobile-links"
-                        aria-label="Mobile navigation"
-                    >
-                        <a href="#rooms">Our rooms</a>
-                        <a href="#about">The resort</a>
-                        <a href="#how-it-works">Your stay</a>
-                        <a href="#contact">Contact</a>
-
-                        <hr>
-
-                        @if($isGuest)
-                            <a href="{{ route('guest.dashboard') }}">
-                                My Bookings
-                            </a>
-
-                            <form
-                                method="POST"
-                                action="{{ route('guest.logout') }}"
-                                class="logout-form"
-                            >
-                                @csrf
-
-                                <button
-                                    type="submit"
-                                    class="logout-button"
-                                >
-                                    Sign out
-                                </button>
-                            </form>
-                        @elseif($isStaff)
-                            <a href="{{ route('dashboard') }}">
-                                Staff Dashboard
-                            </a>
-
-                            <form
-                                method="POST"
-                                action="{{ route('logout') }}"
-                                class="logout-form"
-                            >
-                                @csrf
-
-                                <button
-                                    type="submit"
-                                    class="logout-button"
-                                >
-                                    Sign out
-                                </button>
-                            </form>
-                        @elseif(!$currentUser)
-                            <a href="{{ route('guest.register') }}">
-                                Create guest account ↗
-                            </a>
-                        @endif
-
-                        <a
-                            href="{{ route('public.book') }}"
-                            class="btn btn-green"
-                        >
-                            Book a stay
-                            <span aria-hidden="true">↗</span>
-                        </a>
-                    </nav>
-                </details>
-            </div>
-        </div>
-
-        <div class="scroll-progress" aria-hidden="true"></div>
-    </header>
-
-    <main id="main-content">
-        <section class="hero" aria-labelledby="hero-title">
-            @if($heroImage)
-                <img
-                    src="{{ $heroImage }}"
-                    alt=""
-                    class="hero-photo"
-                    fetchpriority="high"
-                >
-            @endif
-
-            <div class="container hero-content">
-                <span class="eyebrow">
-                    Rangamati, Bangladesh · A quieter escape
-                </span>
-
-                <h1 id="hero-title">
-                    Less rush.<br>
-                    <em>More living.</em>
-                </h1>
-
-                <p class="hero-description">
-                    A little room to breathe. A little time for yourself.
-                    Find your next stay, surrounded by a slower pace
-                    at McLovin Resort.
-                </p>
-
-                <div class="actions">
-                    <a
-                        href="{{ route('public.book') }}"
-                        class="btn btn-gold"
-                    >
-                        Plan your stay
-                        <span aria-hidden="true">↗</span>
-                    </a>
-
-                    <a href="#rooms" class="btn btn-white-outline">
-                        Explore rooms
-                    </a>
-                </div>
-
-                <p class="hero-note">
-                    Book directly. Your reservation is confirmed after
-                    our team reviews payment.
-                </p>
-
-                <div class="hero-stamp" aria-hidden="true">
-                    <span>Take a breath</span>
-                    <b>Stay a little.</b>
-                    <i>✳</i>
-                    <span>McLovin Resort</span>
-                </div>
-            </div>
-
-            <div class="hero-bottom">
-                <div class="container hero-bottom-inner">
-                    <span>Room for a different kind of day.</span>
-
-                    <span class="hero-index" aria-hidden="true">
-                        01 / The escape
-                    </span>
-
-                    <a href="#rooms">
-                        Explore below
-                        <span class="scroll-arrow" aria-hidden="true">
-                            ↓
-                        </span>
-                    </a>
-                </div>
-            </div>
-        </section>
-
-        <div class="intro-strip">
-            <div class="container intro-grid">
-                <div class="intro-item">
-                    <span class="intro-number" aria-hidden="true">
-                        01
-                    </span>
-
-                    <div>
-                        <strong>Find your room</strong>
-                        <small>Explore rooms and nightly prices</small>
-                    </div>
-                </div>
-
-                <div class="intro-item">
-                    <span class="intro-number" aria-hidden="true">
-                        02
-                    </span>
-
-                    <div>
-                        <strong>Choose your dates</strong>
-                        <small>Availability checked when you book</small>
-                    </div>
-                </div>
-
-                <div class="intro-item">
-                    <span class="intro-number" aria-hidden="true">
-                        03
-                    </span>
-
-                    <div>
-                        <strong>Keep track of your stay</strong>
-                        <small>View account bookings in one place</small>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <section
-            class="section"
-            id="rooms"
-            aria-labelledby="rooms-title"
-        >
-            <div class="container">
-                <div class="section-heading">
-                    <div>
-                        <span class="eyebrow">
-                            Your own space to unwind
-                        </span>
-
-                        <h2 id="rooms-title">
-                            Somewhere to<br>
-                            <em>call your own.</em>
-                        </h2>
-                    </div>
-
-                    <p class="section-description">
-                        Browse our rooms, then choose your dates.
-                        Availability depends on your selected stay.
-                    </p>
-                </div>
-
-                @if($featuredRooms->isNotEmpty())
-                    <div class="room-grid">
-                        @foreach($featuredRooms as $room)
-                            @php
-                                $firstImage = $room->images->first();
-                                $roomImage = null;
-
-                                if ($firstImage && $firstImage->image_path) {
-                                    $storedPath = ltrim(
-                                        $firstImage->image_path,
-                                        '/'
-                                    );
-
-                                    $roomImage = str_starts_with(
-                                        $storedPath,
-                                        'storage/'
-                                    )
-                                        ? asset($storedPath)
-                                        : asset('storage/' . $storedPath);
-                                }
-
-                                $acceptsBookings = in_array(
-                                    $room->status,
-                                    ['available', 'occupied'],
-                                    true
-                                );
-
-                                $hasPrice = is_numeric($room->price)
-                                    && (float) $room->price >= 0;
-                            @endphp
-
-                            <article class="room-card">
-                                <div class="room-media">
-                                    @if($roomImage)
-                                        <img
-                                            src="{{ $roomImage }}"
-                                            alt="{{ $room->name }}"
-                                            class="room-image"
-                                            loading="lazy"
-                                            decoding="async"
-                                            width="600"
-                                            height="450"
-                                        >
-                                    @else
-                                        <div class="room-placeholder">
-                                            McLovin Resort
-                                        </div>
-                                    @endif
-
-                                    <span class="room-type">
-                                        {{ $room->type ?: 'Guest room' }}
-                                    </span>
-                                </div>
-
-                                <div class="room-body">
-                                    <p class="room-number">
-                                        Room {{ $room->number }}
-                                    </p>
-
-                                    <h3>{{ $room->name }}</h3>
-
-                                    <div class="room-price">
-                                        @if($hasPrice)
-                                            <strong>
-                                                <span class="currency">
-                                                    BDT
-                                                </span>
-
-                                                {{ number_format((float) $room->price, 2) }}
-                                            </strong>
-
-                                            <span>/ night</span>
-                                        @else
-                                            <span>
-                                                Contact us for pricing
-                                            </span>
-                                        @endif
-                                    </div>
-
-                                    @if($acceptsBookings && $hasPrice)
-                                        <a
-                                            href="{{ route('public.book', ['room' => $room->id]) }}"
-                                            class="btn btn-green"
-                                            aria-label="Choose dates for {{ $room->name }}"
-                                        >
-                                            Choose dates
-                                            <span aria-hidden="true">
-                                                ↗
-                                            </span>
-                                        </a>
-                                    @else
-                                        <p class="room-unavailable">
-                                            Currently unavailable
-                                        </p>
-                                    @endif
-                                </div>
-                            </article>
-                        @endforeach
-                    </div>
-                @else
-                    <div class="empty-state">
-                        <h3>Our room listings are being updated.</h3>
-
-                        <p class="muted">
-                            Contact our team for help planning your stay.
-                        </p>
-
-                        <a href="#contact" class="btn btn-green">
-                            Contact the resort
-                        </a>
-                    </div>
-                @endif
-
-                <div class="rooms-footer">
-                    <p>
-                        Nightly prices shown are current room prices.
-                        Choose your dates to check availability and
-                        complete your reservation.
-                    </p>
-
-                    <a
-                        href="{{ route('public.book') }}"
-                        class="btn btn-outline"
-                    >
-                        Open booking form
-                        <span aria-hidden="true">→</span>
-                    </a>
-                </div>
-            </div>
-        </section>
-
-        <section
-            class="section about"
-            id="about"
-            aria-labelledby="about-title"
-        >
-            <div class="container about-grid">
-                <div class="about-photo">
-                    @if($heroImage)
-                        <img
-                            src="{{ $heroImage }}"
-                            alt="The surroundings at McLovin Resort"
-                            loading="lazy"
-                            decoding="async"
-                            width="700"
-                            height="840"
-                        >
-                    @endif
-
-                    <div class="about-caption">
-                        A slower pace. A different perspective.
-                    </div>
-                </div>
-
-                <div class="about-copy">
-                    <span class="eyebrow">Welcome to McLovin</span>
-
-                    <h2 id="about-title">
-                        A little closer<br>
-                        to <em>what matters.</em>
-                    </h2>
-
-                    <p>
-                        A good getaway starts with a little breathing
-                        space. Whether you are planning time with
-                        family, a trip together, or a break from your
-                        routine, start by finding a room that suits
-                        your stay.
-                    </p>
-
-                    <ul class="about-list">
-                        <li>
-                            <strong>A simple way to plan</strong>
-
-                            <span>
-                                Choose your room and dates through
-                                our direct booking form.
-                            </span>
-                        </li>
-
-                        <li>
-                            <strong>
-                                Your reservation, easy to find
-                            </strong>
-
-                            <span>
-                                Sign in before booking to keep your
-                                new reservations in your guest account.
-                            </span>
-                        </li>
-
-                        <li>
-                            <strong>A team you can contact</strong>
-
-                            <span>
-                                Ask us about your visit, payment
-                                review or booking details.
-                            </span>
-                        </li>
-                    </ul>
-
-                    <a href="#contact" class="btn btn-green">
-                        Talk to our team
-                        <span aria-hidden="true">↗</span>
-                    </a>
-                </div>
-            </div>
-        </section>
-
-        <section
-            class="section"
-            id="how-it-works"
-            aria-labelledby="steps-title"
-        >
-            <div class="container">
-                <div class="section-heading">
-                    <div>
-                        <span class="eyebrow">
-                            From planning to arriving
-                        </span>
-
-                        <h2 id="steps-title">
-                            A good stay.<br>
-                            <em>A simple beginning.</em>
-                        </h2>
-                    </div>
-
-                    <p class="section-description">
-                        A few clear steps, with your booking status
-                        visible along the way.
-                    </p>
-                </div>
-
-                <div class="steps">
-                    <article class="step">
-                        <span class="step-number">01</span>
-
-                        <h3>Choose your stay</h3>
-
-                        <p>
-                            Open the booking form, select your room
-                            and enter your arrival and departure dates.
-                        </p>
-                    </article>
-
-                    <article class="step">
-                        <span class="step-number">02</span>
-
-                        <h3>Submit payment details</h3>
-
-                        <p>
-                            Follow the payment instructions and upload
-                            your receipt. A submission is awaiting
-                            review, not yet a verified payment.
-                        </p>
-                    </article>
-
-                    <article class="step">
-                        <span class="step-number">03</span>
-
-                        <h3>Look for confirmation</h3>
-
-                        <p>
-                            Our team reviews payment and confirms
-                            your reservation. Account guests can
-                            check the status in My Bookings.
-                        </p>
-                    </article>
-                </div>
-
-                <div class="account-banner">
-                    @if($isGuest)
-                        <div>
-                            <h3>Your next stay, all in one place.</h3>
-
-                            <p>
-                                View your account bookings and check
-                                their reservation and payment status.
-                            </p>
-                        </div>
-
-                        <a
-                            href="{{ route('guest.dashboard') }}"
-                            class="btn btn-gold"
-                        >
-                            My Bookings
-                            <span aria-hidden="true">↗</span>
-                        </a>
-                    @elseif($isStaff)
-                        <div>
-                            <h3>Welcome back to McLovin.</h3>
-
-                            <p>
-                                Open your staff dashboard to manage
-                                the resort’s day-to-day activity.
-                            </p>
-                        </div>
-
-                        <a
-                            href="{{ route('dashboard') }}"
-                            class="btn btn-gold"
-                        >
-                            Staff Dashboard
-                            <span aria-hidden="true">↗</span>
-                        </a>
-                    @elseif(!$currentUser)
-                        <div>
-                            <h3>A little less searching next time.</h3>
-
-                            <p>
-                                Create a guest account, then book while
-                                signed in to keep your new reservations
-                                together.
-                            </p>
-                        </div>
-
-                        <div class="actions">
-                            <a
-                                href="{{ route('guest.register') }}"
-                                class="btn btn-gold"
-                            >
-                                Create Account
-                            </a>
-
-                            <div
-                                class="access-switch"
-                                role="group"
-                                aria-label="Guest or staff login"
-                            >
-                                <a
-                                    href="{{ route('guest.login') }}"
-                                    aria-label="Guest login"
-                                >
-                                    Guest
-                                </a>
-
-                                <span
-                                    class="access-divider"
-                                    aria-hidden="true"
-                                >
-                                    /
-                                </span>
-
-                                <a
-                                    href="{{ route('login') }}"
-                                    aria-label="Staff login"
-                                >
-                                    Staff
-                                </a>
-                            </div>
-                        </div>
-                    @else
-                        <div>
-                            <h3>Let us help plan your stay.</h3>
-
-                            <p>
-                                Contact our team if you need assistance
-                                with your account or reservation.
-                            </p>
-                        </div>
-
-                        <a href="#contact" class="btn btn-gold">
-                            Contact us
-                        </a>
-                    @endif
-                </div>
-            </div>
-        </section>
-
-        <section
-            class="section contact"
-            id="contact"
-            aria-labelledby="contact-title"
-        >
-            <div class="container contact-grid">
-                <div>
-                    <span class="eyebrow">
-                        Let’s plan something good
-                    </span>
-
-                    <h2 id="contact-title">
-                        Your getaway.<br>
-                        Our warm welcome.
-                    </h2>
-
-                    <p class="contact-intro">
-                        Have a question before booking? Get in touch
-                        for help with room options, your reservation
-                        or planning your visit.
-                    </p>
-
-                    <div class="actions">
-                        <a
-                            href="tel:{{ $phone }}"
-                            class="btn btn-gold"
-                        >
-                            Call the resort
-                        </a>
-
-                        <a
-                            href="{{ $whatsapp }}"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            class="btn btn-white-outline"
-                        >
-                            WhatsApp
-                            <span aria-hidden="true">↗</span>
-                        </a>
-                    </div>
-                </div>
-
-                <div>
-                    <dl class="contact-details">
-                        <div>
-                            <dt>Find us</dt>
-                            <dd>{{ $location }}</dd>
-                        </div>
-
-                        <div>
-                            <dt>Give us a call</dt>
-
-                            <dd>
-                                <a href="tel:{{ $phone }}">
-                                    {{ $phone }}
-                                </a>
-                            </dd>
-                        </div>
-
-                        <div>
-                            <dt>Send a message</dt>
-
-                            <dd>
-                                <a href="mailto:{{ $email }}">
-                                    {{ $email }}
-                                </a>
-                            </dd>
-                        </div>
-                    </dl>
-
-                    <div class="contact-social">
-                        <a
-                            href="{{ $facebook }}"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                        >
-                            Facebook
-                            <span aria-hidden="true">↗</span>
-                        </a>
-
-                        <a href="{{ route('public.book') }}">
-                            Booking form
-                            <span aria-hidden="true">↗</span>
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </section>
-    </main>
-
-    <footer class="site-footer">
-        <div class="container footer-inner">
-            <p>
-                © {{ date('Y') }} McLovin Resort.
-                All rights reserved.
-            </p>
-
-            <nav class="footer-links" aria-label="Footer navigation">
-                <a href="#rooms">Rooms</a>
-                <a href="#contact">Contact</a>
-
-                @if(!$currentUser)
-                    <a href="{{ route('guest.login') }}">
-                        Guest Login
-                    </a>
-
-                    <a href="{{ route('login') }}">
-                        Staff Login
-                    </a>
-                @elseif($isStaff)
-                    <a href="{{ route('dashboard') }}">
-                        Staff Dashboard
-                    </a>
-                @elseif($isGuest)
-                    <a href="{{ route('guest.dashboard') }}">
-                        My Bookings
-                    </a>
-                @endif
-            </nav>
-        </div>
-    </footer>
-
-    <div class="mobile-booking" aria-label="Quick booking">
-        <div>
-            <strong>A stay worth slowing down for.</strong>
-            <small>Choose your room and dates</small>
-        </div>
-
-        <a
-            href="{{ route('public.book') }}"
-            class="btn btn-green"
-        >
-            Book a stay
-        </a>
-    </div>
-
-    <script>
-        (() => {
-            const header = document.querySelector('.site-header');
-            const progress = document.querySelector('.scroll-progress');
-            const menu = document.getElementById('mobileMenu');
-
-            const reduceMotion = window.matchMedia(
-                '(prefers-reduced-motion: reduce)'
-            );
-
-            const desktop = window.matchMedia(
-                '(min-width: 961px)'
-            );
-
-            let scheduled = false;
-
-            function updateHeader() {
-                const offset = window.scrollY;
-
-                const distance =
-                    document.documentElement.scrollHeight -
-                    window.innerHeight;
-
-                header?.classList.toggle('scrolled', offset > 20);
-
-                if (progress) {
-                    const ratio = distance > 0
-                        ? Math.min(1, Math.max(0, offset / distance))
-                        : 0;
-
-                    progress.style.transform = `scaleX(${ratio})`;
-                }
-
-                scheduled = false;
-            }
-
-            window.addEventListener('scroll', () => {
-                if (!scheduled) {
-                    scheduled = true;
-                    window.requestAnimationFrame(updateHeader);
-                }
-            }, { passive: true });
-
-            window.addEventListener('resize', updateHeader);
-            window.addEventListener('load', updateHeader);
-
-            updateHeader();
-
-            function closeMenu(restoreFocus = false) {
-                if (!menu?.open) {
+    quick?.addEventListener('input', () => showPhoto(angles[wrap(target, count)]));
+
+    function selectRoom() {
+        const active = wrap(target, count);
+        const card = cards[active];
+        const price = find('.turn-price strong');
+        const focusWasOnPhoto = expand.includes(document.activeElement);
+
+        cards.forEach((item, i) => {
+            const current = i === active;
+            item.setAttribute('aria-hidden', String(!current));
+            expand[i].hidden = !current || !photos[i].length;
+            dots[i].setAttribute('aria-current', String(current));
+            dots[i].tabIndex = current ? 0 : -1;
+            rows[i].querySelector('button').setAttribute('aria-current', String(current));
+        });
+
+        find('.turn-count').textContent = String(active + 1).padStart(2, '0') + ' / ' + count;
+        price.textContent = card.dataset.price;
+        price.classList.toggle('on-request', card.dataset.rate === '');
+        find('[data-link-text]').textContent = card.dataset.action;
+        link.setAttribute('aria-label', card.dataset.action + ' — ' + card.dataset.name);
+        status.textContent = card.dataset.name + ', ' + (active + 1) + ' of ' + count + '. ' + card.dataset.price + '.';
+        showPhoto(angles[active]);
+
+        if (focusWasOnPhoto) {
+            (expand[active].hidden ? stage : expand[active]).focus({preventScroll: true});
+        }
+    }
+
+    const visibleCards = new Set();
+
+    function paint(value) {
+        position = value;
+        cards.forEach((card, i) => {
+            const delta = distance(i - value);
+            const d = Math.abs(delta);
+            if (d >= 2.32) {
+                if (visibleCards.delete(card) || !card.style.visibility) card.style.visibility = 'hidden';
+                return;
+            }
+            if (!visibleCards.has(card)) {
+                visibleCards.add(card);
+                card.style.visibility = 'visible';
+            }
+            const near = Math.min(d, 1);
+            const far = Math.max(0, d - 1);
+            const sign = Math.sign(delta);
+            const x = sign * (73 * near + 57 * far);
+            const z = -102 * near - 77 * far;
+            const tilt = reduced.matches ? 0 : -sign * (22 * near + 9 * Math.min(far, 1));
+            const scale = 1 - .11 * near - .08 * Math.min(far, 1);
+
+            card.style.transform = `translate(-50%,-50%) translate3d(${x}%,${2 * near}%,${z}px) rotateY(${tilt}deg) scale(${scale})`;
+            card.style.zIndex = String(Math.round(100 - 10 * d));
+            card.style.opacity = String(Math.max(0, Math.min(1, 2.32 - d)));
+            card.style.setProperty('--shade', String(Math.min(.55, .32 * d)));
+            card.style.setProperty('--caption', String(Math.max(0, 1 - d)));
+            card.style.pointerEvents = d <= 1.6 ? 'auto' : 'none';
+            card.toggleAttribute('data-side', d > .55 && d < 1.6);
+        });
+    }
+
+    function moveTo(index) {
+        cancelAnimationFrame(frame);
+        target = index;
+        selectRoom();
+
+        const from = position;
+        const travel = target - from;
+        if (reduced.matches || Math.abs(travel) < .001) {
+            paint(target);
+            return;
+        }
+
+        const start = performance.now();
+        const duration = Math.min(740, 390 + 90 * Math.abs(travel));
+        function animate(now) {
+            const t = Math.min(1, (now - start) / duration);
+            paint(from + travel * (1 - (1 - t) ** 3));
+            if (t < 1) frame = requestAnimationFrame(animate);
+        }
+        frame = requestAnimationFrame(animate);
+    }
+
+    const jump = index => moveTo(target + distance(index - wrap(target, count)));
+    const stepPhoto = step => showPhoto(angles[wrap(target, count)] + step, true);
+
+    find('[data-prev-room]').onclick = () => moveTo(target - 1);
+    find('[data-next-room]').onclick = () => moveTo(target + 1);
+    dots.forEach((button, i) => { button.onclick = () => jump(i); });
+    thumbs.forEach((button, i) => { button.onclick = () => showPhoto(i, true); });
+
+    expand.forEach((button, i) => {
+        button.onclick = () => {
+            viewer.showModal();
+            showPhoto(angles[i]);
+        };
+    });
+    find('.photo-close').onclick = () => viewer.close();
+    find('[data-photo-prev]').onclick = () => stepPhoto(-1);
+    find('[data-photo-next]').onclick = () => stepPhoto(1);
+
+    compareButton.onclick = () => {
+        compare.showModal();
+        list.querySelector('[aria-current="true"]')?.scrollIntoView({block: 'nearest'});
+    };
+    find('.compare-close').onclick = () => compare.close();
+    rows.forEach((row, i) => {
+        row.querySelector('button').onclick = () => {
+            compare.close();
+            jump(i);
+        };
+    });
+
+    const sort = compare.querySelector('select');
+    sort.onchange = () => {
+        const sorted = [...rows].sort((left, right) => {
+            const a = cards[Number(left.dataset.index)].dataset;
+            const b = cards[Number(right.dataset.index)].dataset;
+            const byNumber = a.number.localeCompare(b.number, 'en', {numeric: true});
+            if (sort.value === 'number') return byNumber;
+            if (a.rate === '' || b.rate === '') {
+                return Number(a.rate === '') - Number(b.rate === '') || byNumber;
+            }
+            return (Number(a.rate) - Number(b.rate)) * (sort.value === 'low' ? 1 : -1) || byNumber;
+        });
+        list.append(...sorted);
+        list.scrollTop = 0;
+    };
+
+    [compare, viewer].forEach(dialog => {
+        dialog.addEventListener('click', event => {
+            if (event.target !== dialog) return;
+            const r = dialog.getBoundingClientRect();
+            if (event.clientX < r.left || event.clientX > r.right ||
+                event.clientY < r.top || event.clientY > r.bottom) {
+                dialog.close();
+            }
+        });
+    });
+
+    section.addEventListener('keydown', event => {
+        if (compare.open || event.altKey || event.ctrlKey || event.metaKey) return;
+        if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+        event.preventDefault();
+
+        const step = event.key === 'ArrowRight' ? 1 : -1;
+        const active = wrap(target, count);
+        if (viewer.open || event.target.closest('.photo-choices')) {
+            if (event.key === 'Home') showPhoto(0, true);
+            else if (event.key === 'End') showPhoto(photos[active].length - 1, true);
+            else stepPhoto(step);
+
+            if (!viewer.open) thumbs[angles[active]].focus({preventScroll: true});
+        } else {
+            if (event.key === 'Home') jump(0);
+            else if (event.key === 'End') jump(count - 1);
+            else if (count > 1) moveTo(target + step);
+
+            if (event.target.matches('[data-jump]')) {
+                dots[wrap(target, count)].focus({preventScroll: true});
+            }
+        }
+    });
+
+    // Dragging the stage changes rooms. Dragging an enlarged photo changes angles.
+    function enableDrag(surface, isStage) {
+        let drag = null;
+        let dragFrame = 0;
+        let nextPosition = 0;
+        surface.addEventListener('pointerdown', event => {
+            if (!event.isPrimary || event.button !== 0 || event.target.closest('button,a')) return;
+            drag = {
+                id: event.pointerId, x: event.clientX, y: event.clientY,
+                moved: false, card: event.target.closest('.turn-card'), base: position,
+                width: Math.min(440, surface.clientWidth * .55)
+            };
+            surface.setPointerCapture(event.pointerId);
+        });
+
+        surface.addEventListener('pointermove', event => {
+            if (!drag || event.pointerId !== drag.id) return;
+            const dx = event.clientX - drag.x;
+            const dy = event.clientY - drag.y;
+
+            if (!drag.moved) {
+                if (Math.max(Math.abs(dx), Math.abs(dy)) < 7) return;
+                if (Math.abs(dy) > Math.abs(dx)) {
+                    drag = null;
                     return;
                 }
-
-                menu.open = false;
-
-                if (restoreFocus) {
-                    menu.querySelector('summary')?.focus();
+                drag.moved = true;
+                if (isStage) {
+                    cancelAnimationFrame(frame);
+                    drag.base = position;
+                    stage.classList.add('dragging');
                 }
             }
 
-            menu?.querySelectorAll('a').forEach((link) => {
-                link.addEventListener('click', () => {
-                    if (
-                        link.hash &&
-                        link.pathname === location.pathname
-                    ) {
-                        const destination = document.getElementById(
-                            link.hash.slice(1)
-                        );
-
-                        if (destination) {
-                            destination.setAttribute('tabindex', '-1');
-
-                            destination.focus({
-                                preventScroll: true
-                            });
-
-                            destination.addEventListener('blur', () => {
-                                destination.removeAttribute('tabindex');
-                            }, { once: true });
-                        }
-                    }
-
-                    closeMenu();
-                });
-            });
-
-            document.addEventListener('click', (event) => {
-                if (menu && !menu.contains(event.target)) {
-                    closeMenu();
-                }
-            });
-
-            document.addEventListener('keydown', (event) => {
-                if (event.key === 'Escape' && menu?.open) {
-                    event.preventDefault();
-                    closeMenu(true);
-                }
-            });
-
-            function viewportChange() {
-                if (desktop.matches) {
-                    closeMenu();
-                }
-            }
-
-            if (desktop.addEventListener) {
-                desktop.addEventListener('change', viewportChange);
-            } else {
-                desktop.addListener(viewportChange);
-            }
-
-            window.addEventListener('pageshow', () => {
-                closeMenu();
-            });
-
-            const animations = new Set();
-            let observer;
-
-            if (
-                !reduceMotion.matches &&
-                'IntersectionObserver' in window &&
-                'animate' in Element.prototype
-            ) {
-                const targets = document.querySelectorAll(
-                    '.intro-item, .section-heading, .room-card, ' +
-                    '.about-photo, .about-copy, .step, ' +
-                    '.account-banner, .contact-grid > div'
-                );
-
-                observer = new IntersectionObserver((entries) => {
-                    entries.forEach((entry) => {
-                        if (!entry.isIntersecting) {
-                            return;
-                        }
-
-                        observer.unobserve(entry.target);
-
-                        if (reduceMotion.matches) {
-                            return;
-                        }
-
-                        const siblings = Array.from(
-                            entry.target.parentElement.children
-                        );
-
-                        const delay = Math.min(
-                            siblings.indexOf(entry.target) * 65,
-                            195
-                        );
-
-                        const animation = entry.target.animate([
-                            {
-                                opacity: 0,
-                                transform: 'translateY(24px)'
-                            },
-                            {
-                                opacity: 1,
-                                transform: 'translateY(0)'
-                            }
-                        ], {
-                            duration: 650,
-                            delay,
-                            easing: 'cubic-bezier(.22,1,.36,1)',
-                            fill: 'backwards'
-                        });
-
-                        animations.add(animation);
-
-                        animation.finished
-                            .then(() => animations.delete(animation))
-                            .catch(() => animations.delete(animation));
+            if (isStage && !reduced.matches) {
+                nextPosition = drag.base - Math.max(-1.15, Math.min(1.15, dx / drag.width));
+                if (!dragFrame) {
+                    dragFrame = requestAnimationFrame(() => {
+                        dragFrame = 0;
+                        paint(nextPosition);
                     });
-                }, {
-                    threshold: 0.08
-                });
-
-                targets.forEach((target) => {
-                    observer.observe(target);
-                });
-            }
-
-            function motionPreferenceChanged() {
-                if (reduceMotion.matches) {
-                    observer?.disconnect();
-
-                    animations.forEach((animation) => {
-                        animation.cancel();
-                    });
-
-                    animations.clear();
                 }
             }
+        });
 
-            if (reduceMotion.addEventListener) {
-                reduceMotion.addEventListener(
-                    'change',
-                    motionPreferenceChanged
-                );
-            } else {
-                reduceMotion.addListener(motionPreferenceChanged);
+        function finish(event) {
+            if (!drag || event.pointerId !== drag.id) return;
+            const last = drag;
+            drag = null;
+            cancelAnimationFrame(dragFrame);
+            dragFrame = 0;
+            surface.classList.remove('dragging');
+
+            const dx = event.clientX - last.x;
+            const dy = event.clientY - last.y;
+            const threshold = Math.min(52, surface.clientWidth * .09);
+            if (event.type === 'pointerup' && Math.abs(dx) > threshold && Math.abs(dx) > Math.abs(dy)) {
+                if (isStage) moveTo((last.moved ? Math.round(last.base) : target) - Math.sign(dx));
+                else stepPhoto(-Math.sign(dx));
+            } else if (isStage && last.moved) {
+                moveTo(Math.round(last.base));
+            } else if (isStage && event.type === 'pointerup' && last.card) {
+                jump(cards.indexOf(last.card));
             }
-        })();
-    </script>
+        }
+
+        surface.addEventListener('pointerup', finish);
+        surface.addEventListener('pointercancel', finish);
+        surface.addEventListener('lostpointercapture', finish);
+    }
+
+    if (count > 1) enableDrag(stage, true);
+    enableDrag(photoView, false);
+
+    let lastWheel = -Infinity;
+    stage.addEventListener('wheel', event => {
+        const dx = event.shiftKey ? event.deltaY || event.deltaX : event.deltaX;
+        if (count < 2 || event.ctrlKey || !dx ||
+            (!event.shiftKey && Math.abs(dx) <= Math.abs(event.deltaY))) return;
+        event.preventDefault();
+        const now = performance.now();
+        if (now - lastWheel > 180) moveTo(target + Math.sign(dx));
+        lastWheel = now;
+    }, {passive: false});
+
+    // Keep the chosen room when returning from its booking page.
+    const navigation = performance.getEntriesByType('navigation')[0];
+    if (location.hash === '#rooms' || navigation?.type === 'back_forward' || navigation?.type === 'reload') {
+        try {
+            const saved = JSON.parse(sessionStorage.getItem(storageKey));
+            const index = cards.findIndex(card => card.dataset.id === saved?.id);
+            if (index >= 0) {
+                target = index;
+                if (Number.isInteger(saved.angle) && saved.angle >= 0 && saved.angle < photos[index].length) {
+                    angles[index] = saved.angle;
+                }
+            }
+        } catch { /* Browsing with storage disabled still supports swiping. */ }
+    }
+
+    window.addEventListener('pagehide', () => {
+        const i = wrap(target, count);
+        try {
+            sessionStorage.setItem(storageKey, JSON.stringify({id: cards[i].dataset.id, angle: angles[i]}));
+        } catch { /* Storage is optional. */ }
+    });
+
+    reduced.addEventListener('change', () => moveTo(target));
+    stage.classList.add('ready');
+    find('.turn-dock').hidden = false;
+    compareButton.hidden = false;
+    find('.turn-navigator').hidden = count < 2;
+    selectRoom();
+    paint(target);
+});
+</script>
 </body>
 </html>

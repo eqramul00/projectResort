@@ -1,800 +1,176 @@
-<!DOCTYPE html>
+@php
+    /** @var \App\Models\Booking $booking */
+    $bill = app(\App\Services\StayManagement::class)->summary($booking);
+    $zone = config('hotel.timezone', 'Europe/London');
+    $issued = now($zone);
+    $money = static fn (?int $minor) => $minor === null
+        ? 'Under review'
+        : 'BDT ' . number_format($minor / 100, 2);
+    $date = static fn ($value) => filled($value)
+        ? \Illuminate\Support\Carbon::parse($value, $zone)->format('d M Y') : 'Under review';
+    $time = static fn ($value) => \Illuminate\Support\Carbon::parse($value)->setTimezone($zone)->format('d M Y, H:i T');
+    $label = static fn ($value) => filled($value) ? ucfirst(str_replace('_', ' ', $value)) : '—';
+    $quantity = static fn (int $count, string $unit) => $count . ' ' . $unit . ($count === 1 ? '' : 's');
+    $method = static fn ($value) => match (strtolower($value ?? '')) {
+        'bkash' => 'bKash', 'nagad' => 'Nagad', 'rocket' => 'Rocket', default => $label($value),
+    };
+
+    $payment = $booking->payment_status ?: 'pending';
+    $departed = $booking->actual_departed_at;
+    $status = $booking->status === 'checked_in' && $departed
+        ? 'Departed · financial checkout pending' : $label($booking->status);
+    $rate = $booking->agreed_rate;
+    $validRate = is_numeric($rate) && (float) $rate >= 0;
+    $nightly = $validRate ? $money((int) round((float) $rate * 100)) : 'Under review';
+    $recorded = max(0, (int) round((float) ($booking->paid_amount ?? 0) * 100));
+    $stayPayments = $booking->stayPayments()->orderBy('id')->get();
+
+    $notes = [];
+    if (!$validRate) {
+        $notes[] = $rate === null ? 'The original nightly rate is missing. Reception will check the booking record.'
+            : 'The recorded nightly rate needs correction before reception can confirm the total.';
+    }
+    if ($bill['nights'] < 1) {
+        $notes[] = 'The checkout date must follow check-in. Reception will review the dates and charges.';
+    }
+    if ($booking->status === 'cancelled') {
+        $notes[] = 'This booking was cancelled. Reception will review any cancellation charges or refund against the amounts shown.';
+    } elseif ($booking->status === 'checked_in' && !$departed) {
+        $notes[] = 'Provisional bill. Each started extra day after the checkout deadline costs one agreed nightly rate until departure or an approved extension.';
+    } elseif ($booking->status === 'checked_out' && !$departed) {
+        $notes[] = 'The departure time is missing from this closed stay. Historical late charges require a check of the original records.';
+    }
+
+@endphp
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>Booking Invoice</title>
-
+    <meta charset="utf-8">
+    <title>Invoice #{{ $booking->id }} | McLovin Hotel</title>
     <style>
-        body {
-            font-family: DejaVu Sans, sans-serif;
-            font-size: 13px;
-            color: #111827;
-            margin: 0;
-            padding: 0;
-            background: #ffffff;
-        }
-
-        .wrapper {
-            padding: 28px;
-            position: relative;
-        }
-
-        .watermark {
-            position: absolute;
-            top: 260px;
-            left: 0;
-            width: 100%;
-            text-align: center;
-            opacity: 0.05;
-            z-index: 0;
-        }
-
-        .watermark img {
-            width: 260px;
-            height: auto;
-        }
-
-        .content {
-            position: relative;
-            z-index: 1;
-        }
-
-        .header {
-            background: #071738;
-            color: #ffffff;
-            border-radius: 16px;
-            padding: 22px 26px;
-        }
-
-        .header-table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-
-        .header-table td {
-            border: none;
-            vertical-align: top;
-            padding: 0;
-        }
-
-        .brand-cell {
-            width: 55%;
-        }
-
-        .meta-cell {
-            width: 45%;
-            text-align: right;
-        }
-
-        .logo {
-            height: 52px;
-            margin-bottom: 8px;
-        }
-
-        .brand-title {
-            margin: 0;
-            font-size: 26px;
-            font-weight: bold;
-            line-height: 1.2;
-        }
-
-        .brand-subtitle {
-            margin: 8px 0 0;
-            font-size: 14px;
-            color: #dbe4f0;
-        }
-
-        .invoice-number {
-            font-size: 16px;
-            font-weight: bold;
-            margin: 0 0 12px;
-        }
-
-        .meta-line {
-            margin: 0 0 10px;
-            font-size: 13px;
-            line-height: 1.5;
-        }
-
-        .status-badge {
-            display: inline-block;
-            padding: 6px 12px;
-            border-radius: 8px;
-            font-size: 11px;
-            font-weight: bold;
-            color: #ffffff;
-        }
-
-        .status-confirmed { background: #16a34a; }
-        .status-pending { background: #f59e0b; }
-        .status-cancelled { background: #dc2626; }
-        .status-checked-in { background: #2563eb; }
-        .status-checked-out { background: #6b7280; }
-
-        .payment-pending { background: #f59e0b; }
-        .payment-submitted { background: #2563eb; }
-        .payment-verified { background: #16a34a; }
-        .payment-rejected { background: #dc2626; }
-
-        .section {
-            margin-top: 26px;
-        }
-
-        .section-title {
-            font-size: 17px;
-            font-weight: bold;
-            margin: 0 0 10px;
-            color: #071738;
-            padding-bottom: 6px;
-            border-bottom: 1px solid #dbe2ea;
-            page-break-after: avoid;
-        }
-
-        table.info-table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-
-        table.info-table th,
-        table.info-table td {
-            border: 1px solid #cfd6de;
-            padding: 10px 14px;
-            text-align: left;
-            vertical-align: middle;
-            overflow-wrap: break-word;
-        }
-
-        table.info-table th {
-            width: 35%;
-            background: #f3f4f6;
-            font-weight: bold;
-            color: #111827;
-        }
-
-        table.info-table thead {
-            display: table-header-group;
-        }
-
-        table.info-table tr {
-            page-break-inside: avoid;
-        }
-
-        .summary-box {
-            width: 360px;
-            margin-left: auto;
-            margin-top: 24px;
-            page-break-inside: avoid;
-        }
-
-        .summary-box table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-
-        .summary-box th,
-        .summary-box td {
-            border: 1px solid #cfd6de;
-            padding: 10px 14px;
-            text-align: left;
-        }
-
-        .summary-box th {
-            background: #071738;
-            color: #ffffff;
-            width: 50%;
-        }
-
-        .summary-total {
-            font-size: 16px;
-            font-weight: bold;
-        }
-
-        .summary-due {
-            font-size: 16px;
-            font-weight: bold;
-            color: #dc2626;
-        }
-
-        .note-box {
-            margin-top: 24px;
-            padding: 14px 16px;
-            background: #f8fafc;
-            border: 1px solid #e5e7eb;
-            border-radius: 8px;
-            color: #475569;
-            line-height: 1.6;
-        }
-
-        .warning-box {
-            margin-top: 20px;
-            padding: 14px 16px;
-            background: #fffbeb;
-            border: 1px solid #f59e0b;
-            border-radius: 8px;
-            color: #92400e;
-            line-height: 1.6;
-        }
-
-        .footer {
-            margin-top: 28px;
-            text-align: center;
-            font-size: 11px;
-            color: #6b7280;
-            line-height: 1.8;
-        }
+        @page { size: A4 portrait; margin: 15mm; }
+        * { box-sizing: border-box; }
+        body { -webkit-print-color-adjust: exact; print-color-adjust: exact; margin: 0; color: #183c36; font: 9pt/1.4 "DejaVu Sans", sans-serif; }
+        table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+        td, th { text-align: left; vertical-align: top; word-wrap: break-word; }
+        thead { display: table-header-group; }
+        tr { page-break-inside: avoid; }
+        h1, h2, p { margin: 0; }
+        h1, h2, .brand { font-family: "DejaVu Serif", Georgia, serif; font-weight: normal; }
+        h1 { font-size: 25pt; }
+        h2 { margin: 12pt 0 3pt; font-size: 14pt; page-break-after: avoid; }
+        .watermark { position: fixed; left: 55mm; top: 88mm; width: 70mm; z-index: -1; }
+        .watermark img { width: 70mm; height: auto; }
+        .mast { background-color: #143e39; color: white; border-bottom: 3pt solid #bc9a59; }
+        .mast td { padding: 13pt 10pt; vertical-align: middle; }
+        .mast .mark { width: 44pt; padding-right: 0; }
+        .mark img { display: block; width: 40pt; height: 40pt; }
+        .brand { font-size: 18pt; }
+        .meta { width: 33%; text-align: right; font-size: 8pt; color: #e6eee9; }
+        .eyebrow { font-size: 7pt; font-weight: bold; text-transform: uppercase; letter-spacing: 1pt; }
+        .intro { padding: 10pt 0 7pt; }
+        .metrics { background-color: #f3f1e8; }
+        .metrics td { width: 33.33%; padding: 8pt; }
+        .metrics strong { display: block; margin-top: 3pt; font-size: 12pt; }
+        .metrics .balance { background-color: #dbe9df; }
+        .notice { margin-top: 5pt; padding: 5pt 8pt; background-color: #fbf4e6; border-left: 2pt solid #ae8037; }
+        .guest td { width: 50%; padding: 5pt 8pt 6pt 0; }
+        .muted, .small { color: #4b605b; }
+        .small { font-size: 8pt; }
+        .ledger td, .ledger th { padding: 4pt 5pt; border-bottom: .6pt solid #ced8d0; }
+        .ledger th { background-color: #edf1ec; font-size: 8pt; }
+        .amount { text-align: right; }
+        .note { margin: 4pt 0; word-wrap: break-word; }
+        .footer { margin-top: 12pt; padding-top: 6pt; border-top: 1pt solid #bc9a59; color: #4b605b; font-size: 8pt; }
     </style>
 </head>
-
 <body>
-    @php
-        /** @var \App\Models\Booking $booking */
+    <div class="watermark"><img src="data:image/jpeg;base64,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" alt=""></div>
+    <table class="mast" role="presentation"><tr>
+        <td class="mark"><img src="data:image/jpeg;base64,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" alt=""></td>
+        <td><div class="brand">McLovin Hotel</div><div>Cox’s Bazar, Bangladesh</div></td>
+        <td class="meta"><strong>Invoice #{{ $booking->id }}</strong><br>Issued {{ $issued->format('d M Y') }}<br>{{ $issued->format('H:i T') }}</td>
+    </tr></table>
 
-        $logoBase64 = null;
+    <div class="intro"><h1>Stay invoice</h1><p class="muted">Booking status · {{ $status }}</p></div>
+    <table class="metrics" role="presentation"><tr>
+        <td><span class="eyebrow">Stay total</span><strong>{{ $money($bill['total']) }}</strong></td>
+        <td><span class="eyebrow">Verified paid</span><strong>{{ $money($bill['paid']) }}</strong></td>
+        <td class="balance"><span class="eyebrow">{{ $booking->status === 'cancelled' ? 'Recorded balance' : 'Balance due' }}</span><strong>{{ $money($bill['balance']) }}</strong></td>
+    </tr></table>
+    @if($bill['credit'] > 0)
+        <p class="notice"><strong>Credit on account · {{ $money($bill['credit']) }}</strong>. Reception will review the overpayment.</p>
+    @endif
+    @foreach($notes as $note)
+        <p class="notice">{{ $note }}</p>
+    @endforeach
 
-        $logoSources = [
-            public_path('images/logo.jpg'),
-            base_path('htdocs/images/logo.jpg'),
-        ];
+    <h2>Guest &amp; stay</h2>
+    <table class="guest" role="presentation"><tr>
+        <td><strong>{{ $booking->guest?->full_name ?? 'Guest name unavailable' }}</strong><br>{{ $booking->guest?->email ?? 'Email unavailable' }}<br>{{ $booking->guest?->phone ?? 'Phone unavailable' }}</td>
+        <td><strong>Room {{ $booking->room?->number ?? '—' }}</strong><br>{{ $booking->room?->name ?? '—' }}<br>{{ $label($booking->room?->type) }}</td>
+    </tr></table>
+    <table class="ledger">
+        <thead><tr><th>Check-in</th><th>Scheduled checkout</th><th>Checkout deadline</th></tr></thead>
+        <tbody><tr><td>{{ $date($booking->check_in) }}</td><td>{{ $date($booking->check_out) }}</td><td>{{ $time($bill['deadline']) }}</td></tr></tbody>
+    </table>
+    <p class="small note">Actual departure: {{ $departed ? $time($departed) : 'Not recorded' }}<br>Financial checkout: {{ $booking->checkout_completed_at ? $time($booking->checkout_completed_at) : 'Not completed' }}</p>
 
-        foreach ($logoSources as $source) {
-            if (is_file($source) && is_readable($source)) {
-                $imageData = @file_get_contents($source);
+    <h2>Stay charges</h2>
+    <table class="ledger">
+        <thead><tr><th>Charge</th><th>Quantity</th><th>Nightly rate</th><th class="amount">Amount</th></tr></thead>
+        <tbody>
+            <tr><td>Scheduled stay</td><td>{{ $bill['nights'] > 0 ? $quantity($bill['nights'], 'night') : 'Under review' }}</td><td>{{ $nightly }}</td><td class="amount">{{ $money($bill['scheduled']) }}</td></tr>
+            <tr><td>Late stay</td><td>{{ $quantity($bill['late_nights'], 'day') }}</td><td>{{ $nightly }}</td><td class="amount">{{ $money($bill['late_charge']) }}</td></tr>
+        </tbody>
+    </table>
+    <p class="small note">Scheduled nights include approved extensions. A late-stay payment alone does not extend the booking.</p>
 
-                if ($imageData !== false) {
-                    $logoBase64 = 'data:image/jpeg;base64,'
-                        . base64_encode($imageData);
+    <h2>Payments</h2>
+    <table class="ledger">
+        <thead><tr><th>Source</th><th>Status</th><th class="amount">Amount recorded</th><th class="amount">Verified paid</th></tr></thead>
+        <tbody>
+            <tr><td>Original payment</td><td>{{ $label($payment) }}</td><td class="amount">{{ $money($recorded) }}</td><td class="amount">{{ $money($bill['original_paid']) }}</td></tr>
+            <tr><td colspan="3">Additional stay payments credited</td><td class="amount">{{ $money($bill['additional_paid']) }}</td></tr>
+        </tbody>
+    </table>
+    <p class="small note">Original method: {{ $method($booking->payment_method) }} · Transaction ID: {{ $booking->transaction_id ?: '—' }}</p>
+    @if(filled($booking->payment_description))
+        <p class="note">{{ $booking->payment_description }}</p>
+    @endif
+    @if($payment === 'submitted')
+        <p class="note">Reception is reviewing your original payment. It will count towards the balance once verified.</p>
+    @elseif($payment === 'rejected')
+        <p class="note">Reception rejected the original submission. It contributes BDT 0.00 to the verified total.</p>
+    @endif
 
-                    break;
-                }
-            }
-        }
-
-        $timezone = config('hotel.timezone', 'Europe/London');
-
-        $checkIn = \Illuminate\Support\Carbon::parse(
-            $booking->check_in,
-            $timezone
-        )->startOfDay();
-
-        $checkOut = \Illuminate\Support\Carbon::parse(
-            $booking->check_out,
-            $timezone
-        )->startOfDay();
-
-        $validDates = $checkOut->greaterThan($checkIn);
-
-        $hasAgreedRate = $booking->agreed_rate !== null;
-
-        $validRate = $hasAgreedRate
-            && is_numeric($booking->agreed_rate)
-            && (float) $booking->agreed_rate >= 0;
-
-        $bill = app(\App\Services\StayManagement::class)
-            ->summary($booking);
-
-        $canCalculate = $bill['priced'];
-        $nights = $validDates ? $bill['nights'] : null;
-        $rateMinor = $validRate ? $bill['rate'] : null;
-
-        $scheduledMinor = $bill['scheduled'];
-        $lateMinor = $bill['late_charge'];
-        $totalMinor = $bill['total'];
-
-        $originalVerifiedMinor = $bill['original_paid'];
-        $additionalVerifiedMinor = $bill['additional_paid'];
-        $verifiedMinor = $bill['paid'];
-
-        $dueMinor = $bill['balance'];
-        $creditMinor = $bill['credit'];
-
-        $paymentStatus = $booking->payment_status ?? 'pending';
-
-        $recordedMinor = max(
-            0,
-            (int) round((float) ($booking->paid_amount ?? 0) * 100)
-        );
-
-        $stayPayments = $booking->stayPayments()
-            ->orderBy('id')
-            ->get();
-
-        $hasStayPayments = $stayPayments->isNotEmpty();
-
-        $departedAt = $booking->actual_departed_at !== null
-            ? \Illuminate\Support\Carbon::parse(
-                $booking->actual_departed_at
-            )->setTimezone($timezone)
-            : null;
-
-        $completedAt = $booking->checkout_completed_at !== null
-            ? \Illuminate\Support\Carbon::parse(
-                $booking->checkout_completed_at
-            )->setTimezone($timezone)
-            : null;
-
-        $provisionalBill = $booking->status === 'checked_in'
-            && $departedAt === null;
-
-        $unknownDeparture = $booking->status === 'checked_out'
-            && $departedAt === null;
-
-        $bookingStatusLabel = $booking->status === 'checked_in'
-            && $departedAt !== null
-                ? 'Departed — financial checkout pending'
-                : ucwords(str_replace('_', ' ', $booking->status));
-
-        $statusClass = match ($booking->status) {
-            'confirmed' => 'status-confirmed',
-            'pending' => 'status-pending',
-            'cancelled' => 'status-cancelled',
-            'checked_in' => 'status-checked-in',
-            'checked_out' => 'status-checked-out',
-            default => 'status-pending',
-        };
-
-        $paymentClass = match ($paymentStatus) {
-            'verified' => 'payment-verified',
-            'submitted' => 'payment-submitted',
-            'rejected' => 'payment-rejected',
-            default => 'payment-pending',
-        };
-    @endphp
-
-    <div class="wrapper">
-        @if($logoBase64)
-            <div class="watermark">
-                <img src="{{ $logoBase64 }}" alt="Watermark">
-            </div>
-        @endif
-
-        <div class="content">
-            <div class="header">
-                <table class="header-table">
+    @if($stayPayments->isNotEmpty())
+        <h2>Additional payment history</h2>
+        <table class="ledger">
+            <thead><tr><th>Payment</th><th>Method / reference</th><th>Verification</th><th class="amount">Amount</th></tr></thead>
+            <tbody>
+                @foreach($stayPayments as $entry)
                     <tr>
-                        <td class="brand-cell">
-                            @if($logoBase64)
-                                <img
-                                    src="{{ $logoBase64 }}"
-                                    alt="Resort Sajek Logo"
-                                    class="logo"
-                                >
-                            @endif
-
-                            <h1 class="brand-title">Resort Sajek</h1>
-                            <p class="brand-subtitle">Booking Invoice</p>
-                        </td>
-
-                        <td class="meta-cell">
-                            <p class="invoice-number">
-                                Invoice #{{ $booking->id }}
-                            </p>
-
-                            <p class="meta-line">
-                                Generated:
-                                {{ \Illuminate\Support\Carbon::now($timezone)->format('d M Y, H:i T') }}
-                            </p>
-
-                            <p class="meta-line">
-                                Booking Status:
-                                <span class="status-badge {{ $statusClass }}">
-                                    {{ $bookingStatusLabel }}
-                                </span>
-                            </p>
-
-                            <p class="meta-line">
-                                Original Payment:
-                                <span class="status-badge {{ $paymentClass }}">
-                                    {{ ucwords(str_replace('_', ' ', $paymentStatus)) }}
-                                </span>
-                            </p>
-                        </td>
-                    </tr>
-                </table>
-            </div>
-
-            @if(!$hasAgreedRate)
-                <div class="warning-box">
-                    <strong>Original booking rate not recorded.</strong>
-                    Staff must check the original booking records before
-                    issuing a final total. The current room price has
-                    not been used as a replacement.
-                </div>
-            @endif
-
-            @if($hasAgreedRate && !$validRate)
-                <div class="warning-box">
-                    <strong>The recorded rate is invalid.</strong>
-                    Staff must review it before issuing a final total.
-                </div>
-            @endif
-
-            @if(!$validDates)
-                <div class="warning-box">
-                    <strong>Booking dates require correction.</strong>
-                    Check-out must be after check-in. Totals cannot be
-                    calculated until the dates are corrected.
-                </div>
-            @endif
-
-            @if($booking->status === 'cancelled')
-                <div class="warning-box">
-                    This booking is cancelled. Any applicable cancellation
-                    charges or refunds must be reviewed by staff.
-                    The figures below describe the recorded stay and payments.
-                </div>
-            @endif
-
-            @if($provisionalBill)
-                <div class="warning-box">
-                    This bill is provisional while the guest is still staying.
-                    Checkout is due
-                    <strong>{{ $bill['deadline']->format('d M Y, H:i T') }}</strong>.
-                    Each started extra day after the deadline costs one agreed
-                    nightly rate. Charges may change until actual departure
-                    or an approved extension is recorded.
-                </div>
-            @endif
-
-            @if($unknownDeparture)
-                <div class="warning-box">
-                    This historical booking has no recorded actual departure
-                    time. No late charges have been inferred using today's
-                    date. Any historical late charges require review
-                    against the original records.
-                </div>
-            @endif
-
-            <div class="section">
-                <h2 class="section-title">Booking Information</h2>
-
-                <table class="info-table">
-                    <tr>
-                        <th>Booking ID</th>
-                        <td>#{{ $booking->id }}</td>
-                    </tr>
-
-                    <tr>
-                        <th>Check In</th>
-                        <td>{{ $checkIn->format('d M Y') }}</td>
-                    </tr>
-
-                    <tr>
-                        <th>Scheduled Check Out</th>
-                        <td>{{ $checkOut->format('d M Y') }}</td>
-                    </tr>
-
-                    <tr>
-                        <th>Scheduled Nights</th>
-                        <td>{{ $nights ?? 'Requires correction' }}</td>
-                    </tr>
-
-                    <tr>
-                        <th>Checkout Deadline</th>
-                        <td>{{ $bill['deadline']->format('d M Y, H:i T') }}</td>
-                    </tr>
-
-                    <tr>
-                        <th>Actual Departure</th>
-                        <td>
-                            {{ $departedAt ? $departedAt->format('d M Y, H:i T') : 'Not recorded' }}
-                        </td>
-                    </tr>
-
-                    <tr>
-                        <th>Financial Checkout Completed</th>
-                        <td>
-                            {{ $completedAt ? $completedAt->format('d M Y, H:i T') : 'Not completed' }}
-                        </td>
-                    </tr>
-                </table>
-            </div>
-
-            <div class="section">
-                <h2 class="section-title">Guest Information</h2>
-
-                <table class="info-table">
-                    <tr>
-                        <th>Guest Name</th>
-                        <td>{{ $booking->guest->full_name ?? '-' }}</td>
-                    </tr>
-
-                    <tr>
-                        <th>Phone</th>
-                        <td>{{ $booking->guest->phone ?? '-' }}</td>
-                    </tr>
-
-                    <tr>
-                        <th>Email</th>
-                        <td>{{ $booking->guest->email ?? '-' }}</td>
-                    </tr>
-                </table>
-            </div>
-
-            <div class="section">
-                <h2 class="section-title">Room Information</h2>
-
-                <table class="info-table">
-                    <tr>
-                        <th>Room</th>
-                        <td>
-                            Room {{ $booking->room->number ?? '-' }}
-                            - {{ $booking->room->name ?? '-' }}
-                        </td>
-                    </tr>
-
-                    <tr>
-                        <th>Room Type</th>
-                        <td>{{ $booking->room->type ?? '-' }}</td>
-                    </tr>
-
-                    <tr>
-                        <th>Agreed Price Per Night</th>
-                        <td>
-                            @if($validRate)
-                                BDT {{ number_format($rateMinor / 100, 2) }}
-                            @else
-                                Requires review
+                        <td>{{ $label($entry->type) }}
+                            @if($entry->type === 'extension')
+                                <br>{{ $quantity($entry->extra_nights, 'extra night') }}
+                                @if($entry->previous_check_out && $entry->new_check_out)
+                                    <br>{{ $date($entry->previous_check_out) }} to {{ $date($entry->new_check_out) }}
+                                @endif
                             @endif
                         </td>
-                    </tr>
-                </table>
-            </div>
-
-            <div class="section">
-                <h2 class="section-title">Payment Information</h2>
-
-                <table class="info-table">
-                    <tr>
-                        <th>Original Payment Method</th>
-                        <td>
-                            {{ $booking->payment_method ? ucfirst($booking->payment_method) : '-' }}
-                        </td>
-                    </tr>
-
-                    <tr>
-                        <th>Original Recorded Payment</th>
-                        <td>
-                            BDT {{ number_format($recordedMinor / 100, 2) }}
-                        </td>
-                    </tr>
-
-                    <tr>
-                        <th>Original Verified Payment</th>
-                        <td>
-                            BDT {{ number_format($originalVerifiedMinor / 100, 2) }}
-                        </td>
-                    </tr>
-
-                    <tr>
-                        <th>Additional Verified Payments</th>
-                        <td>
-                            BDT {{ number_format($additionalVerifiedMinor / 100, 2) }}
-                        </td>
-                    </tr>
-
-                    <tr>
-                        <th>Total Verified Payments</th>
-                        <td>
-                            BDT {{ number_format($verifiedMinor / 100, 2) }}
-                        </td>
-                    </tr>
-
-                    <tr>
-                        <th>Remaining Balance</th>
-                        <td>
-                            @if($canCalculate)
-                                BDT {{ number_format($dueMinor / 100, 2) }}
-                            @else
-                                Requires rate/date review
+                        <td>{{ $method($entry->payment_method) }}<br>{{ $entry->transaction_id ?: '—' }}</td>
+                        <td>{{ $entry->verified_at ? 'Verified' : 'Unverified · excluded' }}
+                            @if($entry->verified_at)
+                                <br>{{ $time($entry->verified_at) }}
                             @endif
                         </td>
+                        <td class="amount">{{ $money((int) round((float) $entry->amount * 100)) }}</td>
                     </tr>
-
-                    <tr>
-                        <th>Original Transaction ID</th>
-                        <td>{{ $booking->transaction_id ?: '-' }}</td>
-                    </tr>
-
-                    <tr>
-                        <th>Original Payment Status</th>
-                        <td>
-                            {{ ucwords(str_replace('_', ' ', $paymentStatus)) }}
-                        </td>
-                    </tr>
-
-                    <tr>
-                        <th>Payment Details</th>
-                        <td>{{ $booking->payment_description ?: '-' }}</td>
-                    </tr>
-                </table>
-            </div>
-
-            @if($hasStayPayments)
-                <div class="section">
-                    <h2 class="section-title">Additional Stay Payments</h2>
-
-                    <table class="info-table">
-                        <thead>
-                            <tr>
-                                <td><strong>Type / Details</strong></td>
-                                <td><strong>Amount</strong></td>
-                                <td><strong>Method / Reference</strong></td>
-                                <td><strong>Verification</strong></td>
-                            </tr>
-                        </thead>
-
-                        <tbody>
-                            @foreach($stayPayments as $payment)
-                                <tr>
-                                    <td>
-                                        {{ ucfirst(str_replace('_', ' ', $payment->type)) }}
-
-                                        @if($payment->type === 'extension')
-                                            <br>
-                                            {{ $payment->extra_nights }} extra night(s)
-
-                                            @if($payment->previous_check_out && $payment->new_check_out)
-                                                <br>
-
-                                                {{ \Illuminate\Support\Carbon::parse($payment->previous_check_out)->format('d M Y') }}
-                                                to
-                                                {{ \Illuminate\Support\Carbon::parse($payment->new_check_out)->format('d M Y') }}
-                                            @endif
-                                        @endif
-                                    </td>
-
-                                    <td>
-                                        BDT {{ number_format((float) $payment->amount, 2) }}
-                                    </td>
-
-                                    <td>
-                                        {{ ucfirst($payment->payment_method) }}
-                                        <br>
-                                        {{ $payment->transaction_id ?: '-' }}
-                                    </td>
-
-                                    <td>
-                                        @if($payment->verified_at)
-                                            Verified
-                                            <br>
-
-                                            {{ \Illuminate\Support\Carbon::parse($payment->verified_at)->setTimezone($timezone)->format('d M Y, H:i T') }}
-                                        @else
-                                            Not verified
-                                            <br>
-                                            Excluded from paid total
-                                        @endif
-                                    </td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
-            @endif
-
-            <div class="summary-box">
-                <table>
-                    <tr>
-                        <th>Scheduled Nights</th>
-                        <td>{{ $nights ?? 'Requires correction' }}</td>
-                    </tr>
-
-                    <tr>
-                        <th>Agreed Rate / Night</th>
-                        <td>
-                            @if($validRate)
-                                BDT {{ number_format($rateMinor / 100, 2) }}
-                            @else
-                                Requires review
-                            @endif
-                        </td>
-                    </tr>
-
-                    <tr>
-                        <th>Scheduled Stay</th>
-                        <td>
-                            @if($canCalculate)
-                                BDT {{ number_format($scheduledMinor / 100, 2) }}
-                            @else
-                                Requires review
-                            @endif
-                        </td>
-                    </tr>
-
-                    <tr>
-                        <th>Late Stay Days</th>
-                        <td>{{ $bill['late_nights'] }}</td>
-                    </tr>
-
-                    <tr>
-                        <th>Late Stay Charges</th>
-                        <td>
-                            @if($canCalculate)
-                                BDT {{ number_format($lateMinor / 100, 2) }}
-                            @else
-                                Requires review
-                            @endif
-                        </td>
-                    </tr>
-
-                    <tr>
-                        <th>Total Amount</th>
-                        <td class="summary-total">
-                            @if($canCalculate)
-                                BDT {{ number_format($totalMinor / 100, 2) }}
-                            @else
-                                Requires review
-                            @endif
-                        </td>
-                    </tr>
-
-                    <tr>
-                        <th>Total Verified Paid</th>
-                        <td>
-                            BDT {{ number_format($verifiedMinor / 100, 2) }}
-                        </td>
-                    </tr>
-
-                    <tr>
-                        <th>Balance</th>
-                        <td class="summary-due">
-                            @if($canCalculate)
-                                BDT {{ number_format($dueMinor / 100, 2) }}
-                            @else
-                                Requires review
-                            @endif
-                        </td>
-                    </tr>
-
-                    @if($canCalculate && $creditMinor > 0)
-                        <tr>
-                            <th>Overpayment</th>
-                            <td>
-                                BDT {{ number_format($creditMinor / 100, 2) }}
-                                <br>
-                                Staff review required
-                            </td>
-                        </tr>
-                    @endif
-                </table>
-            </div>
-
-            <div class="note-box">
-                Thank you for choosing <strong>Resort Sajek</strong>.
-                Please keep this invoice for your records.
-
-                Approved extension nights are already included in the
-                scheduled stay amount. Additional verified payments are
-                deducted once from the total. Recording a late payment
-                alone does not approve a stay extension.
-
-                @if($paymentStatus === 'submitted')
-                    Your original submitted payment is awaiting verification
-                    and has not yet been deducted from the balance.
-                @elseif($paymentStatus === 'rejected')
-                    The original payment submission was rejected
-                    and has not been deducted from the balance.
-                @endif
-
-                @if($canCalculate && $dueMinor > 0 && $booking->status !== 'cancelled')
-                    The remaining balance is
-                    <strong>BDT {{ number_format($dueMinor / 100, 2) }}</strong>.
-                @endif
-
-                @if(!$canCalculate)
-                    Staff must review the missing or invalid rate and dates
-                    before confirming the final amount.
-                @endif
-
-                For support or booking questions, contact our front desk.
-            </div>
-
-            <div class="footer">
-                <strong>Resort Sajek</strong><br>
-                Sajek Valley, Rangamati, Bangladesh<br>
-                © {{ date('Y') }} Resort Sajek. All rights reserved.
-            </div>
-        </div>
-    </div>
+                @endforeach
+            </tbody>
+        </table>
+    @endif
+    <p class="footer">For questions about this invoice, please quote booking <strong>#{{ $booking->id }}</strong> when contacting McLovin Hotel reception.</p>
 </body>
 </html>

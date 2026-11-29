@@ -7,6 +7,7 @@ use App\Models\Booking;
 use App\Models\Guest;
 use App\Models\Room;
 use App\Services\BookingAvailability;
+use App\Services\RoomGallery;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
@@ -15,14 +16,32 @@ use Illuminate\Validation\ValidationException;
 
 class PublicBookingController extends Controller
 {
-    public function welcome()
+    public function welcome(Request $request)
     {
-        $rooms = Room::with(['images', 'bookings'])
+        $dates = array_filter($request->only(['check_in', 'check_out']), 'is_string');
+        $rooms = Room::with('images')
             ->orderBy('number')
-            ->take(6)
-            ->get();
+            ->get()
+            ->map(function (Room $room) use ($dates) {
+                $rate = is_numeric($room->price) && $room->price >= 0 ? (float) $room->price : null;
+                $bookable = $rate !== null && in_array($room->status, ['available', 'occupied'], true);
 
-        return view('welcome', compact('rooms'));
+                return [
+                    'id' => $room->id,
+                    'number' => $room->number,
+                    'name' => $room->name ?: 'Room '.$room->number,
+                    'type' => $room->type ?: 'Guest room',
+                    'photos' => RoomGallery::photos($room),
+                    'rate' => $rate,
+                    'price' => $rate === null ? 'Rate on request'
+                        : 'BDT '.number_format($rate, floor($rate) === $rate ? 0 : 2),
+                    'bookable' => $bookable,
+                    'url' => $bookable ? route('public.book', ['room' => $room->id] + $dates) : '#contact',
+                    'action' => $bookable ? 'View room' : 'Ask reception',
+                ];
+            });
+
+        return view('welcome', compact('rooms', 'dates'));
     }
 
     public function create(Request $request)

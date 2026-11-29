@@ -1,274 +1,369 @@
 <x-app-layout>
     @php
-        $checkIn = \Carbon\Carbon::parse($booking->check_in)->startOfDay();
-        $checkOut = \Carbon\Carbon::parse($booking->check_out)->startOfDay();
-
-        $validDates = $checkOut->greaterThan($checkIn);
-
-        $nights = $validDates
-            ? (int) $checkIn->diffInDays($checkOut)
+        $start = $booking->check_in
+            ? \Illuminate\Support\Carbon::parse($booking->check_in)->startOfDay()
             : null;
 
-        $hasAgreedRate = $booking->agreed_rate !== null;
+        $end = $booking->check_out
+            ? \Illuminate\Support\Carbon::parse($booking->check_out)->startOfDay()
+            : null;
 
-        $rateMinor = $hasAgreedRate
+        $nights = $start && $end && $end->gt($start)
+            ? (int) $start->diffInDays($end)
+            : null;
+
+        $rate = is_numeric($booking->agreed_rate) && $booking->agreed_rate >= 0
             ? (int) round((float) $booking->agreed_rate * 100)
             : null;
 
-        $canCalculate = $validDates
-            && $hasAgreedRate
-            && $rateMinor >= 0;
-
-        $totalMinor = $canCalculate
-            ? $nights * $rateMinor
+        $total = $rate !== null && $nights !== null
+            ? $rate * $nights
             : null;
 
-        $totalAmount = $canCalculate
-            ? $totalMinor / 100
-            : null;
+        $recorded = (int) round((float) ($booking->paid_amount ?? 0) * 100);
 
-        $recordedAmount = (float) ($booking->paid_amount ?? 0);
+        $money = static fn (?int $minor) => $minor === null
+            ? 'Requires review'
+            : '৳ ' . number_format($minor / 100, 2);
 
-        $defaultAmount = $recordedAmount > 0
-            ? number_format($recordedAmount, 2, '.', '')
-            : ($canCalculate
-                ? number_format($totalAmount, 2, '.', '')
-                : '');
+        $prefill = $recorded > 0 ? $recorded : $total;
 
-        $canSave = $booking->status !== 'cancelled';
+        $amount = $prefill === null
+            ? ''
+            : number_format($prefill / 100, 2, '.', '');
+
+        $methods = [
+            'bkash' => 'bKash',
+            'nagad' => 'Nagad',
+            'rocket' => 'Rocket',
+            'cash' => 'Cash',
+            'bank' => 'Bank',
+        ];
+
+        $details = [
+            'Guest' => $booking->guest?->full_name ?? 'Unavailable',
+
+            'Room' => collect([
+                $booking->room?->number,
+                $booking->room?->name,
+            ])->filter(fn ($value) => filled($value))->implode(' · ') ?: 'Unavailable',
+
+            'Check-in' => $start?->format('d M Y') ?? 'Requires review',
+            'Checkout' => $end?->format('d M Y') ?? 'Requires review',
+            'Nights' => $nights ?? 'Requires review',
+            'Agreed nightly rate' => $money($rate),
+            'Payment status' => ucfirst($booking->payment_status ?: 'pending'),
+            'Currently recorded' => $money($recorded),
+        ];
     @endphp
 
-    <div class="card" style="max-width:850px; margin:40px auto;">
-        <div class="card-header">
-            <div>
-                <span class="page-title-badge">MANUAL PAYMENT</span>
+    <style>
+        .mp {
+            max-width: 1000px;
+            margin: 24px auto;
+            padding: 0 14px;
+            color: #193d36;
+            font: 16px/1.5 system-ui, sans-serif;
+        }
 
-                <h2>Add Payment for Booking #{{ $booking->id }}</h2>
+        .mp * {
+            box-sizing: border-box;
+        }
 
-                <p class="muted">
-                    Admin or manager can record a verified payment
-                    manually for this booking.
-                </p>
-            </div>
+        .mp a {
+            color: #24564b;
+            text-underline-offset: 3px;
+        }
 
-            <a href="{{ route('bookings.show', $booking) }}"
-               class="btn btn-secondary">
-                Back
-            </a>
-        </div>
+        .mp h1,
+        .mp h2 {
+            font-family: Georgia, serif;
+            font-weight: 500;
+            line-height: 1.15;
+        }
+
+        .mp h1 {
+            margin: 16px 0 22px;
+            font-size: clamp(2rem, 4vw, 3rem);
+        }
+
+        .mp h2 {
+            margin: 0 0 16px;
+            font-size: 1.5rem;
+        }
+
+        .mp-grid {
+            display: grid;
+            grid-template-columns: minmax(240px, 0.85fr) minmax(0, 1.4fr);
+            gap: 20px;
+            align-items: start;
+        }
+
+        .mp-summary,
+        .mp-panel {
+            padding: clamp(18px, 3vw, 30px);
+            border-radius: 16px;
+        }
+
+        .mp-summary {
+            background: #153f38;
+            color: #fff;
+            border-top: 4px solid #bd9d62;
+        }
+
+        .mp-summary h2 {
+            color: #fff;
+        }
+
+        .mp-total {
+            display: block;
+            margin: 4px 0 18px;
+            font: 2rem/1.25 Georgia, serif;
+        }
+
+        .mp dl {
+            margin: 0;
+        }
+
+        .mp dl div {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 8px 0;
+            border-top: 1px solid #42635b;
+        }
+
+        .mp dt {
+            color: #d6e3dc;
+        }
+
+        .mp dd {
+            margin: 0;
+            text-align: right;
+            overflow-wrap: anywhere;
+        }
+
+        .mp-panel {
+            background: #fffdf8;
+            border: 1px solid #d7ded7;
+        }
+
+        .mp-note,
+        .mp-error {
+            padding: 10px 14px;
+            margin: 12px 0;
+            border-left: 3px solid #ae8546;
+            background: #faf1dd;
+        }
+
+        .mp-error {
+            border-color: #ad4739;
+            background: #fff1ee;
+            color: #842f25;
+        }
+
+        .mp label {
+            display: block;
+            margin: 14px 0 5px;
+            font-weight: 650;
+        }
+
+        .mp label small {
+            font-weight: 400;
+            color: #51645d;
+        }
+
+        .mp input,
+        .mp select,
+        .mp textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #98aaa2;
+            border-radius: 7px;
+            background: white;
+            color: #193d36;
+            font: inherit;
+        }
+
+        .mp textarea {
+            resize: vertical;
+        }
+
+        .mp button {
+            margin-top: 18px;
+            padding: 12px 20px;
+            border: 0;
+            border-radius: 7px;
+            background: #194c40;
+            color: white;
+            cursor: pointer;
+            font: inherit;
+            font-weight: 650;
+        }
+
+        .mp button:hover {
+            background: #10382f;
+        }
+
+        .mp :focus-visible {
+            outline: 3px solid #977332;
+            outline-offset: 3px;
+        }
+
+        @media (max-width: 720px) {
+            .mp-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .mp button {
+                width: 100%;
+            }
+        }
+    </style>
+
+    <div class="mp">
+        <a href="{{ route('bookings.show', $booking) }}">
+            ← Back to booking #{{ $booking->id }}
+        </a>
+
+        <h1>Record a payment</h1>
 
         @if(session('error'))
-            <div class="alert alert-error" style="margin-bottom:16px;">
+            <p class="mp-error" role="alert">
                 {{ session('error') }}
-            </div>
+            </p>
         @endif
 
         @if($errors->any())
-            <div class="alert alert-error" style="margin-bottom:16px;">
-                <ul style="margin:0; padding-left:18px;">
+            <div class="mp-error" role="alert">
+                <strong>Check the payment details</strong>
+
+                <ul>
                     @foreach($errors->all() as $error)
-                        <li style="margin-bottom:6px;">
-                            {{ $error }}
-                        </li>
+                        <li>{{ $error }}</li>
                     @endforeach
                 </ul>
             </div>
         @endif
 
-        @if(!$hasAgreedRate)
-            <div class="alert alert-warning" style="margin-bottom:16px;">
-                The agreed rate has not been recorded for this booking.
-                Check the original booking records before confirming
-                the final bill. No current room price has been substituted.
-            </div>
-        @endif
+        <div class="mp-grid">
+            <aside class="mp-summary" aria-label="Booking summary">
+                <h2>Booking #{{ $booking->id }}</h2>
 
-        @if(!$validDates)
-            <div class="alert alert-error" style="margin-bottom:16px;">
-                The booking dates require correction.
-                Check-out must be after check-in.
-            </div>
-        @endif
+                <span>Scheduled stay total</span>
+                <strong class="mp-total">{{ $money($total) }}</strong>
 
-        @if($hasAgreedRate && $rateMinor < 0)
-            <div class="alert alert-error" style="margin-bottom:16px;">
-                The recorded agreed rate requires correction.
-                The booking total cannot be calculated.
-            </div>
-        @endif
+                <dl>
+                    @foreach($details as $key => $value)
+                        <div>
+                            <dt>{{ $key }}</dt>
+                            <dd>{{ $value }}</dd>
+                        </div>
+                    @endforeach
+                </dl>
+            </aside>
 
-        <div class="detail-list" style="margin-bottom:24px;">
-            <div class="detail-item">
-                <h4>Guest</h4>
-                <p>{{ $booking->guest->full_name ?? 'N/A' }}</p>
-            </div>
+            <section class="mp-panel">
+                <h2>Manual payment</h2>
 
-            <div class="detail-item">
-                <h4>Room</h4>
-                <p>
-                    {{ $booking->room->number ?? 'N/A' }} -
-                    {{ $booking->room->name ?? 'N/A' }}
-                </p>
-            </div>
+                @if($rate === null)
+                    <p class="mp-note">
+                        Check the original booking record.
+                        The agreed nightly rate is missing or invalid.
+                    </p>
+                @endif
 
-            <div class="detail-item">
-                <h4>Check In</h4>
-                <p>{{ $checkIn->format('d M Y') }}</p>
-            </div>
+                @if($nights === null)
+                    <p class="mp-note">
+                        Review the stay dates. Checkout must follow check-in.
+                    </p>
+                @endif
 
-            <div class="detail-item">
-                <h4>Check Out</h4>
-                <p>{{ $checkOut->format('d M Y') }}</p>
-            </div>
+                @if($booking->status === 'cancelled')
+                    <p class="mp-note">
+                        This booking was cancelled. Payment entry is closed.
+                    </p>
 
-            <div class="detail-item">
-                <h4>Total Nights</h4>
-                <p>{{ $nights ?? 'Requires correction' }}</p>
-            </div>
+                @elseif($booking->stayPayments()->exists())
+                    <p class="mp-note">
+                        This booking already has additional stay payments.
+                        Use Stay Management to record further payments.
+                    </p>
 
-            <div class="detail-item">
-                <h4>Agreed Rate Per Night</h4>
-                <p>
-                    @if($hasAgreedRate && $rateMinor >= 0)
-                        ৳ {{ number_format($rateMinor / 100, 2) }}
-                    @else
-                        Not recorded
-                    @endif
-                </p>
-            </div>
+                    <a href="{{ route('stays.index') }}">
+                        Open Stay Management →
+                    </a>
 
-            <div class="detail-item">
-                <h4>Total Amount</h4>
-                <p>
-                    @if($canCalculate)
-                        ৳ {{ number_format($totalAmount, 2) }}
-                    @else
-                        Requires staff review
-                    @endif
-                </p>
-            </div>
+                @else
+                    <p class="mp-note" id="mp-rule">
+                        Enter the full amount you have verified.
+                        Saving replaces the original recorded payment
+                        and marks it as verified.
+                    </p>
 
-            <div class="detail-item">
-                <h4>Recorded Payment Amount</h4>
-                <p>৳ {{ number_format($recordedAmount, 2) }}</p>
-            </div>
+                    <form
+                        method="POST"
+                        action="{{ route('bookings.manual.payment.submit', $booking) }}"
+                    >
+                        @csrf
 
-            <div class="detail-item">
-                <h4>Payment Status</h4>
-                <p>
-                    {{ ucfirst($booking->payment_status ?? 'pending') }}
-                </p>
-            </div>
-        </div>
+                        <label for="payment_method">Payment method</label>
 
-        @if($canSave)
-            <div class="alert alert-warning" style="margin-bottom:20px;">
-                Saving replaces the payment amount currently recorded
-                for this booking and marks it as verified.
-                Enter the total amount you have verified, not an
-                additional instalment. Verify the payment before saving.
-            </div>
+                        <select id="payment_method" name="payment_method" required>
+                            <option value="">Choose a method</option>
 
-            <form method="POST"
-                  action="{{ route('bookings.manual.payment.submit', $booking) }}">
-                @csrf
-
-                <div class="form-grid">
-                    <div class="form-group">
-                        <label for="payment_method">Payment Method</label>
-
-                        <select id="payment_method"
-                                name="payment_method"
-                                required>
-                            <option value="">Select Method</option>
-
-                            <option value="bkash" {{ old('payment_method', $booking->payment_method) === 'bkash' ? 'selected' : '' }}>
-                                bKash
-                            </option>
-
-                            <option value="nagad" {{ old('payment_method', $booking->payment_method) === 'nagad' ? 'selected' : '' }}>
-                                Nagad
-                            </option>
-
-                            <option value="rocket" {{ old('payment_method', $booking->payment_method) === 'rocket' ? 'selected' : '' }}>
-                                Rocket
-                            </option>
-
-                            <option value="cash" {{ old('payment_method', $booking->payment_method) === 'cash' ? 'selected' : '' }}>
-                                Cash
-                            </option>
-
-                            <option value="bank" {{ old('payment_method', $booking->payment_method) === 'bank' ? 'selected' : '' }}>
-                                Bank
-                            </option>
+                            @foreach($methods as $key => $name)
+                                <option
+                                    value="{{ $key }}"
+                                    @selected(old('payment_method', $booking->payment_method) === $key)
+                                >
+                                    {{ $name }}
+                                </option>
+                            @endforeach
                         </select>
 
-                        @error('payment_method')
-                            <div class="field-error">{{ $message }}</div>
-                        @enderror
-                    </div>
+                        <label for="paid_amount">Total verified amount (BDT)</label>
 
-                    <div class="form-group">
-                        <label for="paid_amount">
-                            Total Verified Payment Amount
+                        <input
+                            id="paid_amount"
+                            name="paid_amount"
+                            type="number"
+                            inputmode="decimal"
+                            min="0.01"
+                            max="99999999.99"
+                            step="0.01"
+                            value="{{ old('paid_amount', $amount) }}"
+                            aria-describedby="mp-rule"
+                            required
+                        >
+
+                        <label for="transaction_id">
+                            Transaction ID <small>(optional)</small>
                         </label>
 
-                        <input id="paid_amount"
-                               type="number"
-                               step="0.01"
-                               min="0.01"
-                               max="99999999.99"
-                               name="paid_amount"
-                               value="{{ old('paid_amount', $defaultAmount) }}"
-                               required>
+                        <input
+                            id="transaction_id"
+                            name="transaction_id"
+                            type="text"
+                            maxlength="100"
+                            value="{{ old('transaction_id', $booking->transaction_id) }}"
+                        >
 
-                        @error('paid_amount')
-                            <div class="field-error">{{ $message }}</div>
-                        @enderror
-                    </div>
-
-                    <div class="form-group full">
-                        <label for="transaction_id">Transaction ID</label>
-
-                        <input id="transaction_id"
-                               type="text"
-                               name="transaction_id"
-                               maxlength="100"
-                               value="{{ old('transaction_id', $booking->transaction_id) }}"
-                               placeholder="Enter transaction ID">
-
-                        @error('transaction_id')
-                            <div class="field-error">{{ $message }}</div>
-                        @enderror
-                    </div>
-
-                    <div class="form-group full">
                         <label for="payment_description">
-                            Payment Description
+                            Payment notes <small>(optional)</small>
                         </label>
 
-                        <textarea id="payment_description"
-                                  name="payment_description"
-                                  rows="4"
-                                  maxlength="2000"
-                                  placeholder="Write payment details here">{{ old('payment_description', $booking->payment_description) }}</textarea>
+                        <textarea
+                            id="payment_description"
+                            name="payment_description"
+                            rows="3"
+                            maxlength="2000"
+                        >{{ old('payment_description', $booking->payment_description) }}</textarea>
 
-                        @error('payment_description')
-                            <div class="field-error">{{ $message }}</div>
-                        @enderror
-                    </div>
-                </div>
-
-                <div style="margin-top:20px;">
-                    <button type="submit" class="btn btn-primary">
-                        Save Verified Payment
-                    </button>
-                </div>
-            </form>
-        @else
-            <div class="alert alert-error">
-                Payments cannot be added to a cancelled booking.
-            </div>
-        @endif
+                        <button type="submit">Save verified payment</button>
+                    </form>
+                @endif
+            </section>
+        </div>
     </div>
 </x-app-layout>

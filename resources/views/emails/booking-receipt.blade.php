@@ -1,187 +1,201 @@
-<!DOCTYPE html>
+@php
+    /** @var \App\Models\Booking $booking */
+    $bill = app(\App\Services\StayManagement::class)->summary($booking);
+    $zone = config('hotel.timezone', 'Europe/London');
+    $issued = now($zone);
+    $logoPath = public_path('mclovin/monogram.webp');
+
+    $money = static fn (?int $minor): string => $minor === null
+        ? 'Under review'
+        : 'BDT ' . number_format($minor / 100, 2);
+
+    $date = static fn ($value): string => $value
+        ? \Illuminate\Support\Carbon::parse($value, $zone)->format('d M Y')
+        : 'Under review';
+
+    $status = $booking->status;
+    $payment = $booking->payment_status ?: 'pending';
+    $departed = $booking->actual_departed_at !== null;
+
+    $statusLabel = match ($status) {
+        'checked_in' => $departed ? 'Departed' : 'Checked in',
+        'checked_out' => 'Checked out',
+        default => ucfirst(str_replace('_', ' ', $status ?: 'Under review')),
+    };
+
+    $notice = match ($status) {
+        'pending' => match ($payment) {
+            'submitted' => 'Your booking request is in. Reception is reviewing your payment details.',
+            'verified' => 'Your payment has been verified. Reception will confirm your booking separately.',
+            'rejected' => 'Reception could not verify your payment. Please contact the front desk about the next step.',
+            default => 'We have received your booking request. Please submit your payment details for review.',
+        },
+        'confirmed' => 'Your reservation is confirmed. We look forward to welcoming you.',
+        'checked_in' => $departed
+            ? 'Your departure has been recorded. Reception is completing your checkout.'
+            : 'We hope you are enjoying your stay. Your balance below is current as of the issue date.',
+        'checked_out' => 'Thank you for staying with us. Please keep this receipt for your records.',
+        'cancelled' => 'This reservation has been cancelled. Please contact reception with any payment questions.',
+        default => 'Your reservation details are listed below.',
+    };
+
+    $room = collect([$booking->room?->number, $booking->room?->name])
+        ->filter(static fn ($value) => filled($value))
+        ->implode(' · ');
+
+    $stay = [
+        'Room' => $room ?: 'Under review',
+        'Scheduled nights' => $bill['nights'] > 0 ? $bill['nights'] : 'Under review',
+        'Agreed nightly rate' => $money($bill['priced'] ? $bill['rate'] : null),
+    ];
+
+    $payments = ['Original payment status' => ucfirst($payment)];
+
+    if (filled($booking->payment_method)) {
+        $payments['Payment method'] = match ($booking->payment_method) {
+            'bkash' => 'bKash',
+            default => ucfirst(str_replace('_', ' ', $booking->payment_method)),
+        };
+    }
+
+    if (filled($booking->transaction_id)) {
+        $payments['Transaction ID'] = $booking->transaction_id;
+    }
+
+    if ($bill['late_nights'] > 0) {
+        $payments['Late stay charges'] = $money($bill['late_charge']);
+    }
+
+    $payments['Total stay charges'] = $money($bill['total']);
+    $payments['Verified payments'] = $money($bill['paid']);
+    $credit = $bill['priced'] && $bill['credit'] > 0;
+@endphp
+
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>Booking Receipt</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Booking receipt #{{ $booking->id }} | McLovin Hotel</title>
+    <style>
+        @media only screen and (max-width: 480px) {
+            .outer {
+                padding: 8px !important;
+            }
+
+            .inset {
+                padding-left: 18px !important;
+                padding-right: 18px !important;
+            }
+        }
+    </style>
 </head>
-<body style="margin:0;padding:0;background:#f6f8fb;font-family:Arial,Helvetica,sans-serif;color:#111827;">
+<body style="margin:0;background:#eef2ed;color:#203b34;font-family:Arial,Helvetica,sans-serif;">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#eef2ed;">
+    <tr>
+        <td class="outer" align="center" style="padding:24px 12px;">
+            <!--[if mso]><table role="presentation" width="600"><tr><td><![endif]-->
 
-<div style="max-width:700px;margin:40px auto;background:#ffffff;border:1px solid #e5e7eb;border-radius:18px;overflow:hidden;">
+            <table role="presentation" width="100%" cellspacing="0" cellpadding="0"
+                   style="max-width:600px;background:#fff;border:1px solid #d6dfd9;">
+                <tr>
+                    <td class="inset" bgcolor="#163d35"
+                        style="padding:24px 30px;border-top:4px solid #cba669;color:#fff;">
 
-    @php
-        // Booking status color
-        $statusColor = '#16a34a';
-        if ($booking->status == 'pending') {
-            $statusColor = '#f59e0b';
-        } elseif ($booking->status == 'cancelled') {
-            $statusColor = '#dc2626';
-        } elseif ($booking->status == 'checked_in') {
-            $statusColor = '#2563eb';
-        } elseif ($booking->status == 'checked_out') {
-            $statusColor = '#6b7280';
-        }
+                        @if (isset($message) && is_file($logoPath) && is_readable($logoPath))
+                            <img src="{{ $message->embed($logoPath) }}"
+                                 alt=""
+                                 width="44"
+                                 height="44"
+                                 style="display:block;width:44px;height:44px;margin-bottom:8px;">
+                        @endif
 
-        // Payment status color
-        $paymentStatus = $booking->payment_status ? $booking->payment_status : 'pending';
+                        <p style="margin:0 0 18px;color:#edd4aa;font:20px Georgia,serif;">
+                            McLovin Hotel
+                        </p>
 
-        $paymentColor = '#f59e0b';
-        if ($paymentStatus == 'verified') {
-            $paymentColor = '#16a34a';
-        } elseif ($paymentStatus == 'submitted') {
-            $paymentColor = '#2563eb';
-        } elseif ($paymentStatus == 'rejected') {
-            $paymentColor = '#dc2626';
-        }
+                        <h1 style="margin:0;font:normal 34px/1.15 Georgia,serif;">
+                            Booking receipt
+                        </h1>
 
-        // Inline styles (fixes red line issue)
-        $statusStyle = "background:$statusColor;padding:5px 10px;border-radius:6px;color:#fff;";
-        $paymentStyle = "background:$paymentColor;padding:5px 10px;border-radius:6px;color:#fff;";
-    @endphp
+                        <p style="margin:10px 0 0;color:#e2ece6;font-size:14px;">
+                            #{{ $booking->id }} &nbsp;&middot;&nbsp; Issued {{ $issued->format('d M Y') }}
+                        </p>
+                    </td>
+                </tr>
 
-    <!-- HEADER -->
-    <div style="background:#071738;color:#ffffff;padding:24px 28px;">
-        <table style="width:100%;">
-            <tr>
-                <td>
-                    <img src="https://eqramulhasan.gt.tc/images/logo.jpg" style="height:56px;margin-bottom:10px;">
-                    <h1 style="margin:0;font-size:28px;">Resort Sajek</h1>
-                    <p style="margin:8px 0 0;color:#dbe4f0;">Booking Receipt</p>
-                </td>
+                <tr>
+                    <td class="inset" style="padding:24px 30px 18px;font-size:16px;line-height:1.55;">
+                        <p style="margin:0 0 8px;">Hello {{ $booking->guest?->full_name ?: 'Guest' }},</p>
+                        <p style="margin:0;">{{ $notice }}</p>
+                    </td>
+                </tr>
 
-                <td style="text-align:right;">
-                    <p style="font-weight:bold;">Receipt #{{ $booking->id }}</p>
-                    <p>Issue Date: {{ now()->format('d M Y') }}</p>
+                <tr>
+                    <td class="inset" style="padding:0 30px 12px;">
+                        <table role="presentation" width="100%" cellspacing="0" cellpadding="0"
+                               style="background:#f5f1e8;table-layout:fixed;">
+                            <tr>
+                                @foreach (['Check-in' => $booking->check_in, 'Check-out' => $booking->check_out] as $label => $value)
+                                    <td width="50%" valign="top" style="padding:14px 12px;">
+                                        <p style="margin:0 0 5px;font-size:13px;color:#52665f;">
+                                            {{ $label }}
+                                        </p>
+                                        <strong style="font:normal 19px Georgia,serif;">
+                                            {{ $date($value) }}
+                                        </strong>
+                                    </td>
+                                @endforeach
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
 
-                    <p>
-                        Booking:
-                        <span style="{{ $statusStyle }}">
-                            {{ ucwords(str_replace('_',' ',$booking->status)) }}
-                        </span>
-                    </p>
+                <tr>
+                    <td class="inset" style="padding:0 30px 20px;">
+                        @foreach (['Your stay' => ['Booking status' => $statusLabel] + $stay, 'Payment summary' => $payments] as $heading => $rows)
+                            <h2 style="margin:20px 0 6px;font:normal 22px Georgia,serif;">
+                                {{ $heading }}
+                            </h2>
 
-                    <p>
-                        Payment:
-                        <span style="{{ $paymentStyle }}">
-                            {{ ucwords(str_replace('_',' ',$paymentStatus)) }}
-                        </span>
-                    </p>
-                </td>
-            </tr>
-        </table>
-    </div>
+                            <table width="100%" cellspacing="0" cellpadding="0" aria-label="{{ $heading }}"
+                                   style="border-collapse:collapse;table-layout:fixed;font-size:14px;line-height:1.5;">
+                                @foreach ($rows as $label => $value)
+                                    <tr>
+                                        <th scope="row" width="47%" align="left" valign="top"
+                                            style="padding:9px 6px 9px 0;border-bottom:1px solid #dce4df;color:#4b6159;font-weight:normal;">
+                                            {{ $label }}
+                                        </th>
+                                        <td align="right" valign="top"
+                                            style="padding:9px 0;border-bottom:1px solid #dce4df;overflow-wrap:anywhere;word-break:break-word;">
+                                            {{ $value }}
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </table>
+                        @endforeach
 
-    <!-- BODY -->
-    <div style="padding:28px;">
-        <p>Hello <strong>{{ $booking->guest->full_name ?? 'Guest' }}</strong>,</p>
+                        @if ($status !== 'cancelled')
+                            <p style="margin:16px 0 0;padding:14px;background:#e5eee8;color:#163d35;font-size:17px;">
+                                {{ $credit ? 'Credit balance' : 'Remaining balance' }}
+                                <strong>{{ $money($credit ? $bill['credit'] : $bill['balance']) }}</strong>
+                            </p>
+                        @endif
+                    </td>
+                </tr>
 
-        <p style="color:#334155;">
-            Your booking request has been received. We will confirm your booking soon after verifying payment.
-        </p>
+                <tr>
+                    <td class="inset"
+                        style="padding:16px 30px;background:#f5f1e8;font-size:13px;line-height:1.6;color:#40564e;">
+                        For help with your stay, quote booking <strong>#{{ $booking->id }}</strong> to reception.<br>
+                        McLovin Hotel &middot; Cox&rsquo;s Bazar, Bangladesh
+                    </td>
+                </tr>
+            </table>
 
-        @php
-            $checkIn = \Carbon\Carbon::parse($booking->check_in);
-            $checkOut = \Carbon\Carbon::parse($booking->check_out);
-            $nights = $checkIn->diffInDays($checkOut);
-            $nights = $nights > 0 ? $nights : 1;
-
-            $roomPrice = $booking->room->price ?? 0;
-            $total = $nights * $roomPrice;
-            $paid = $booking->paid_amount ?? 0;
-            $due = $total - $paid;
-            if ($due < 0) $due = 0;
-        @endphp
-
-        <table style="width:100%;border-collapse:collapse;font-size:14px;">
-            <tr>
-                <td style="padding:10px;border:1px solid #ddd;">Booking ID</td>
-                <td style="padding:10px;border:1px solid #ddd;">#{{ $booking->id }}</td>
-            </tr>
-
-            <tr>
-                <td style="padding:10px;border:1px solid #ddd;">Room</td>
-                <td style="padding:10px;border:1px solid #ddd;">
-                    {{ $booking->room->number ?? '-' }} - {{ $booking->room->name ?? '-' }}
-                </td>
-            </tr>
-
-            <tr>
-                <td style="padding:10px;border:1px solid #ddd;">Check In</td>
-                <td style="padding:10px;border:1px solid #ddd;">
-                    {{ $checkIn->format('d M Y') }}
-                </td>
-            </tr>
-
-            <tr>
-                <td style="padding:10px;border:1px solid #ddd;">Check Out</td>
-                <td style="padding:10px;border:1px solid #ddd;">
-                    {{ $checkOut->format('d M Y') }}
-                </td>
-            </tr>
-
-            <tr>
-                <td style="padding:10px;border:1px solid #ddd;">Nights</td>
-                <td style="padding:10px;border:1px solid #ddd;">{{ $nights }}</td>
-            </tr>
-
-            <tr>
-                <td style="padding:10px;border:1px solid #ddd;">Price / Night</td>
-                <td style="padding:10px;border:1px solid #ddd;">
-                    BDT {{ number_format($roomPrice,2) }}
-                </td>
-            </tr>
-
-            <tr>
-                <td style="padding:10px;border:1px solid #ddd;">Total</td>
-                <td style="padding:10px;border:1px solid #ddd;font-weight:bold;">
-                    BDT {{ number_format($total,2) }}
-                </td>
-            </tr>
-
-            <tr>
-                <td style="padding:10px;border:1px solid #ddd;">Paid</td>
-                <td style="padding:10px;border:1px solid #ddd;">
-                    BDT {{ number_format($paid,2) }}
-                </td>
-            </tr>
-
-            <tr>
-                <td style="padding:10px;border:1px solid #ddd;">Due</td>
-                <td style="padding:10px;border:1px solid #ddd;color:red;">
-                    BDT {{ number_format($due,2) }}
-                </td>
-            </tr>
-
-            <tr>
-                <td style="padding:10px;border:1px solid #ddd;">Payment Method</td>
-                <td style="padding:10px;border:1px solid #ddd;">
-                    {{ $booking->payment_method ? ucfirst($booking->payment_method) : 'N/A' }}
-                </td>
-            </tr>
-
-            <tr>
-                <td style="padding:10px;border:1px solid #ddd;">Transaction ID</td>
-                <td style="padding:10px;border:1px solid #ddd;">
-                    {{ $booking->transaction_id ?? 'N/A' }}
-                </td>
-            </tr>
-        </table>
-
-        <p style="margin-top:20px;color:#475569;">
-            Thank you for choosing <strong>Resort Sajek</strong>. We look forward to welcoming you.
-        </p>
-    </div>
-
-    <!-- FOOTER -->
-    <div style="background:#f8fafc;padding:18px;text-align:center;">
-        <p style="margin:0;font-size:13px;color:#475569;">
-            Resort Sajek<br>
-            Sajek Valley, Rangamati, Bangladesh
-        </p>
-        <p style="margin:8px 0 0;font-size:12px;color:#94a3b8;">
-            © {{ date('Y') }} Resort Sajek
-        </p>
-    </div>
-
-</div>
+            <!--[if mso]></td></tr></table><![endif]-->
+        </td>
+    </tr>
+</table>
 </body>
 </html>
